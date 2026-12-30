@@ -60,6 +60,12 @@
 
   function plan(el, inside) {
     var r = el.getBoundingClientRect(), from = el.dataset.actorFrom || 'left', a = el.dataset.actor;
+    if (!el.matches('.btn,.glass,.card,.chip,button,[data-actor-box]')) {   // a plain link can be wider than its words: use the words
+      var rg = document.createRange();
+      rg.selectNodeContents(el);
+      var t = rg.getBoundingClientRect();
+      if (t.width > 0) r = t;
+    }
     if (from === 'under') {
       var bar = (el.closest('.nav') || el).getBoundingClientRect();
       return { mode: 'under', x: r.left + r.width / 2 - MID, y: bar.bottom - 6 };

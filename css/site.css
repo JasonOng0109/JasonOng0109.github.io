@@ -383,3 +383,33 @@ details.data table{margin-top:8px;font-size:.86rem}
   .btn:not(.primary){background:linear-gradient(90deg,var(--flow1),var(--flow2),var(--flow3),var(--flow1)) 0 0/300% 100%,linear-gradient(135deg,var(--glass-a),var(--glass-b));-webkit-background-clip:text,border-box;background-clip:text,border-box;-webkit-text-fill-color:transparent}
 }
 @media (prefers-reduced-motion:no-preference){.btn{animation:flow 8s linear infinite}.btn.px-bounce{animation:flow 8s linear infinite,px-bounce .8s linear infinite}}
+
+/* ---------- Review round 2: type scale, achievements, lessons on cards ---------- */
+body{font-size:clamp(1.0625rem,.96rem + .3vw,1.19rem)}
+.about .text p{font-size:clamp(1.08rem,.86rem + .55vw,1.25rem);max-width:60ch}
+.section-head p{font-size:1.05em}
+.card .cap{font-size:1rem;line-height:1.5}
+.label{font-size:.78rem}
+.wins{list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.win{display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:20px;position:relative;overflow:hidden}
+.win span{display:flex;flex-direction:column;line-height:1.15}
+.win b{font-family:var(--display);font-size:clamp(1.45rem,2.2vw,1.8rem);font-weight:700;letter-spacing:-.02em;color:var(--acc)}
+.win small{font-size:.86rem;color:var(--sub);font-weight:500;margin-top:3px}
+.win::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,var(--glass-hi) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .reveal.in .win{animation:win-pop .5s cubic-bezier(.2,1.4,.4,1) both}
+  .reveal.in .win:nth-child(2){animation-delay:.14s}
+  .reveal.in .win:nth-child(3){animation-delay:.28s}
+  .reveal.in .win::after{animation:win-shine 1.1s ease-out .55s both}
+  .reveal.in .win:nth-child(2)::after{animation-delay:.69s}
+  .reveal.in .win:nth-child(3)::after{animation-delay:.83s}
+  .win .pxi{animation:win-bob 2.4s steps(2) infinite}
+  .win:nth-child(2) .pxi{animation-delay:.4s}
+  .win:nth-child(3) .pxi{animation-delay:.8s}
+}
+@keyframes win-pop{0%{opacity:0;transform:scale(.7) translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes win-shine{to{transform:translateX(120%)}}
+@keyframes win-bob{50%{transform:translateY(-3px)}}
+.card .limit{align-items:flex-end;font-size:.95rem;line-height:1.45}
+.card .limit .label{display:block;margin-bottom:5px;color:var(--acc)}
+.rows.plain a.row{grid-template-columns:1fr auto}

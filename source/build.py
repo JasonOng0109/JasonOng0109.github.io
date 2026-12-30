@@ -55,7 +55,7 @@ BASE = """<!doctype html>
     <a class="brand" data-actor="hang" data-actor-from="under" href="{{ rel }}"{% if nav == 'home' %} aria-current="page"{% endif %}>Jason Ong</a>
     <ul class="nav-links">
       <li><a data-actor="hang" data-actor-from="under" href="{{ rel }}about/"{% if nav == 'about' %} aria-current="{{ 'page' if path == 'about/' else 'true' }}"{% endif %}>About</a></li>
-      <li><a data-actor="hang" data-actor-from="under" href="{{ rel }}work/"{% if nav == 'work' %} aria-current="{{ 'page' if path == 'work/' else 'true' }}"{% endif %}>Work</a></li>
+      <li><a data-actor="hang" data-actor-from="under" href="{{ rel }}work/"{% if nav == 'work' %} aria-current="{{ 'page' if path == 'work/' else 'true' }}"{% endif %}>Projects</a></li>
       <li><a data-actor="hang" data-actor-from="under" href="{{ rel }}internship/"{% if nav == 'internship' %} aria-current="{{ 'page' if path == 'internship/' else 'true' }}"{% endif %}>Internship</a></li>
     </ul>
     <button class="theme-btn" type="button" data-actor="theme" data-actor-from="under" data-theme-toggle aria-pressed="false" aria-label="Switch colour mode">{{ icon.sun }}{{ icon.moon }}<span class="t">Light</span></button>
@@ -79,7 +79,7 @@ BASE = """<!doctype html>
 <nav class="tabbar glass-live" aria-label="Sections">
   <a href="{{ rel }}"{% if nav == 'home' %} aria-current="page"{% endif %}>{{ icon.home }}Home</a>
   <a href="{{ rel }}about/"{% if nav == 'about' %} aria-current="page"{% endif %}>{{ icon.about }}About</a>
-  <a href="{{ rel }}work/"{% if nav == 'work' %} aria-current="{{ 'page' if path == 'work/' else 'true' }}"{% endif %}>{{ icon.work }}Work</a>
+  <a href="{{ rel }}work/"{% if nav == 'work' %} aria-current="{{ 'page' if path == 'work/' else 'true' }}"{% endif %}>{{ icon.work }}Projects</a>
   <a href="{{ rel }}internship/"{% if nav == 'internship' %} aria-current="{{ 'page' if path == 'internship/' else 'true' }}"{% endif %}>{{ icon.intern }}Internship</a>
 </nav>
 <script src="{{ rel }}js/site.js" defer></script>
@@ -95,7 +95,7 @@ PORTRAIT = """<picture><source type="image/webp" srcset="{{ rel }}img/jason-480.
 CARD = """<a class="card glass reveal{{ ' big' if big else '' }}" href="{{ rel }}work/{{ p.slug }}/" data-kind="{{ p.kind }}" data-actor="{{ p.actor or 'search' }}" data-actor-at="right" data-actor-stage="self">
   <div class="media thumb">{{ p.thumb }}</div>
   <div class="body"><p class="label">{{ p.meta }}</p><{{ h }}>{{ p.title }}</{{ h }}><p class="metric">{{ p.metric }}</p><p class="cap">{{ p.cap }}</p></div>
-  <p class="limit"><span>{{ p.limit }}</span><span class="go">Read {{ arr }}</span></p>
+  <p class="limit"><span><b class="label">What I learned</b>{{ p.limit }}</span><span class="go">Read {{ arr }}</span></p>
 </a>"""
 
 ROLES = """<article class="glass pad stack role" id="ta"><p class="label">Jan 2025 to present</p><h3>Teaching Assistant in AI</h3><p class="org">IT1244 (undergraduate) and MSI5001 (Master's), NUS</p>
@@ -119,48 +119,48 @@ HOME = """
     <div class="portrait reveal">{{ portrait }}</div>
     <div class="text reveal">
       <h2 id="about-h">About me</h2>
-      <p>I am Jason (Ong Jia Xi). I study Data Science and Analytics at the National University of Singapore, and I graduate in 2027.</p>
-      <p>I like to build the whole system myself: get the data, train the model, put it in front of users, then find where it fails. I did this alone for six months at Danone, and in teams for my course projects.</p>
-      <p>I also teach. I am a teaching assistant for two AI courses, and I direct the workshops of the NUS Statistics and Data Science Society.</p>
-      <p class="facts">GPA 4.91 / 5.0 | Dean's List four times | Honour List of Student Tutors 2025/26</p>
-      <a class="textlink" data-actor="coffee" href="about/">More about me {{ arr }}</a>
+      <p>I am Jason, a final-year undergraduate at the National University of Singapore (NUS), studying for a BSc (Hons) in Data Science and Analytics with a minor in Computer Science.</p>
+      <p>I enjoy building ML systems with a purpose, especially in health and finance. I also have a strong interest in Explainable AI, to make black-box models intuitive and trustworthy.</p>
+      <p>In the same way, I love untangling complex concepts into digestible bits and sharing them with others. That is why I work as a teaching assistant for two AI courses and as the Workshop Director of the NUS Statistics and Data Science Society.</p>
+      <ul class="wins" aria-label="Achievements" data-actor="cheer" data-actor-at="right" data-actor-box>
+        <li class="win glass"><i class="pxi" data-i="trophy" aria-hidden="true"></i><span><b>4.91</b><small>CGPA, out of 5.0</small></span></li>
+        <li class="win glass"><i class="pxi" data-i="medal" aria-hidden="true"></i><span><b>4×</b><small>Dean's List</small></span></li>
+        <li class="win glass"><i class="pxi" data-i="star" aria-hidden="true"></i><span><b>2025/26</b><small>Honour List of Student Tutors</small></span></li>
+      </ul>
+      <p><a class="btn" data-actor="coffee" data-actor-at="center" href="about/">More about me {{ arr }}</a></p>
     </div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="work-h">
-  <div class="section-head"><div><h2 id="work-h">Selected work</h2><p>Five projects. Each card gives one result and one limit.</p></div><a class="btn" data-actor="point" data-actor-from="left" data-actor-at="center" href="work/">See all work {{ arr }}</a></div>
+  <div class="section-head"><div><h2 id="work-h">Featured projects</h2><p>The five projects I have built that I am most proud of.</p></div><a class="btn" data-actor="point" data-actor-from="left" data-actor-at="center" href="work/">See all projects {{ arr }}</a></div>
   <div class="grid bento">{{ cards }}</div>
 </section>
 
 <section class="section" aria-labelledby="intern-h">
-  <div class="section-head"><div><h2 id="intern-h">Internship</h2></div><a class="btn" data-actor="pulse" data-actor-at="center" href="internship/">Open the internship page {{ arr }}</a></div>
+  <div class="section-head"><div><h2 id="intern-h">Internship</h2></div><a class="btn" data-actor="read" data-actor-at="center" href="internship/">See all articles {{ arr }}</a></div>
   <div class="glass split reveal">
     <div class="stack">
-      <p class="label">Danone | Data Scientist Intern | Jan to Jun 2026</p>
-      <h3 style="font-size:clamp(1.4rem,2.6vw,1.9rem)">Heart rate from a face video</h3>
-      <p class="sub">I built a remote photoplethysmography (rPPG) system alone, from data sourcing to a real-time web app. PyTorch and OpenCV, three public datasets.</p>
+      <p class="label">Data Scientist Intern | Danone | Jan to Jun 2026</p>
+      <h3 style="font-size:clamp(1.4rem,2.6vw,1.9rem)">Remote photoplethysmography (rPPG)</h3>
+      <p class="sub">rPPG reads a person's pulse from an ordinary face video, with no sensor on the skin. I built the whole system on my own, from data sourcing to a real-time web app. From the pulse wave it estimates heart rate and heart rate variability (HRV), the signals that other health biomarkers build on. I used PyTorch, OpenCV and three public datasets.</p>
       <ul class="chips" aria-label="Pipeline"><li class="chip">1 Face video</li><li class="chip">2 Skin region</li><li class="chip">3 Pulse wave</li><li class="chip">4 Heart rate</li></ul>
     </div>
     <div class="stack tight">
-      <p class="label">Notes on the ideas behind it</p>
-      <ul class="rows">{% for a in articles %}<li><a class="row" href="internship/{{ a.slug }}/"><span class="num">0{{ loop.index }}</span><span>{{ a.title }}</span>{{ arr }}</a></li>{% endfor %}</ul>
+      <p class="label">Featured articles</p>
+      <ul class="rows plain">{% for a in articles[:5] %}<li><a class="row" href="internship/{{ a.slug }}/"><span>{{ a.title }}</span>{{ arr }}</a></li>{% endfor %}</ul>
     </div>
   </div>
 </section>
 
-<section class="section" aria-labelledby="teach-h">
-  <div class="section-head"><div><h2 id="teach-h">Teaching and leadership</h2></div><a class="btn" data-actor="read" data-actor-at="center" href="about/#teaching">More on the About page {{ arr }}</a></div>
-  <div class="grid cols2">{{ roles }}</div>
-</section>
 </div>
 """
 
 WORK = """
 <div class="wrap">
 <header class="page-head">
-  <ol class="crumbs"><li><a href="{{ rel }}">Home</a></li><li aria-current="page">Work</li></ol>
-  <h1>All work</h1>
+  <ol class="crumbs"><li><a href="{{ rel }}">Home</a></li><li aria-current="page">Projects</li></ol>
+  <h1>All projects</h1>
   <p class="lead">Every project has its own page with the question, what I built, the results and the limits. The first five are the ones I would talk about first.</p>
   <div class="actions" role="group" aria-label="Filter projects">
     <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
@@ -189,7 +189,7 @@ WORK = """
 PROJECT = """
 <div class="wrap">
 <header class="page-head">
-  <ol class="crumbs"><li><a href="{{ rel }}">Home</a></li><li><a href="{{ rel }}work/">Work</a></li><li aria-current="page">{{ p.title }}</li></ol>
+  <ol class="crumbs"><li><a href="{{ rel }}">Home</a></li><li><a href="{{ rel }}work/">Projects</a></li><li aria-current="page">{{ p.title }}</li></ol>
   <ul class="chips">{% for t in p.tags %}<li class="chip">{{ t }}</li>{% endfor %}</ul>
   <h1>{{ p.title }}</h1>
   <p class="lead">{{ p.lead }}</p>
@@ -215,7 +215,7 @@ PROJECT = """
   <a class="glass" data-actor="point" data-actor-from="right" data-actor-face="left" data-actor-stage="self" href="{{ rel }}work/{{ prev.slug }}/"><span class="label">← Previous project</span><span class="t">{{ prev.title }}</span></a>
   <a class="glass next" data-actor="point" data-actor-from="left" data-actor-at="right" data-actor-stage="self" href="{{ rel }}work/{{ next.slug }}/"><span class="label">Next project →</span><span class="t">{{ next.title }}</span></a>
 </nav>
-<p style="margin-top:20px"><a class="textlink" href="{{ rel }}work/">All work {{ arr }}</a></p>
+<p style="margin-top:20px"><a class="textlink" href="{{ rel }}work/">All projects {{ arr }}</a></p>
 </div>
 """
 
@@ -328,7 +328,7 @@ ABOUT = """
 
 NOTFOUND = """
 <div class="wrap"><section class="hero"><i class="px notfound-px" data-a="think" aria-hidden="true"></i><p class="status glass">Error 404</p><h1>This page does not exist.</h1><p class="lead">The link may be old. These pages do exist:</p>
-<div class="actions"><a class="btn primary" href="/">Home</a><a class="btn" href="/work/">All work</a><a class="btn" href="/internship/">Internship</a><a class="btn" href="/about/">About</a></div></section></div>
+<div class="actions"><a class="btn primary" href="/">Home</a><a class="btn" href="/work/">All projects</a><a class="btn" href="/internship/">Internship</a><a class="btn" href="/about/">About</a></div></section></div>
 """
 
 SKILLS = [("Programming", ["Python", "SQL", "R", "Java", "C", "JavaScript", "MATLAB"]),

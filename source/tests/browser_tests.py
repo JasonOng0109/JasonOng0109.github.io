@@ -37,8 +37,8 @@ try:
     ok(pg.locator('.tabbar').is_visible() and not pg.locator('.nav-links').is_visible(),'phone: tab bar visible, top links hidden')
     box=pg.locator('.tabbar a').nth(2).bounding_box(); ok(box['height']>=44 and box['width']>=44,f"phone: tab target {box['width']:.0f}x{box['height']:.0f}px is at least 44px")
     ok(pg.locator('.tabbar a[aria-current]').inner_text().strip()=='Home','phone: Home tab marked current on the home page')
-    pg.locator('.tabbar a',has_text='Work').tap(); pg.wait_for_url('**/work/'); ok(pg.locator('h1').inner_text()=='All work','phone: Work tab opens All work')
-    pg.locator('a.card',has_text='Real-time payment fraud').tap(); pg.wait_for_url('**/work/fraud-detection/'); ok(pg.locator('.tabbar a[aria-current]').inner_text().strip()=='Work','phone: Work tab stays current inside a project')
+    pg.locator('.tabbar a',has_text='Projects').tap(); pg.wait_for_url('**/work/'); ok(pg.locator('h1').inner_text()=='All projects','phone: Work tab opens All work')
+    pg.locator('a.card',has_text='Real-time payment fraud').tap(); pg.wait_for_url('**/work/fraud-detection/'); ok(pg.locator('.tabbar a[aria-current]').inner_text().strip()=='Projects','phone: Work tab stays current inside a project')
     pg.locator('.pager a.next').tap(); pg.wait_for_url('**/work/llm-repeated-evidence/'); ok(True,'phone: Next project goes to the LLM project')
     pg.locator('.tabbar a',has_text='Internship').tap(); pg.wait_for_url('**/internship/'); pg.locator('a.card').first.tap(); pg.wait_for_url('**/internship/what-a-camera-sees/')
     n=0
@@ -51,7 +51,7 @@ try:
     # 3. journey B: desktop, keyboard and theme
     ctx=b.new_context(viewport={'width':1440,'height':900},color_scheme='light'); pg=ctx.new_page(); pg.goto(BASE,wait_until='networkidle')
     order=pg.locator('.nav-links a').all_inner_texts(); heads=pg.locator('main section h2').all_inner_texts()
-    ok(order==['About','Work','Internship'] and heads[:3]==['About me','Selected work','Internship'],f'desktop: nav order {order} matches section order {heads[:3]}')
+    ok(order==['About','Projects','Internship'] and heads[:3]==['About me','Featured projects','Internship'],f'desktop: nav order {order} matches section order {heads[:3]}')
     pg.keyboard.press('Tab'); ok(pg.evaluate("document.activeElement.className")=='skip','keyboard: first Tab lands on Skip to content')
     ok(pg.evaluate("document.documentElement.dataset.theme")=='light','theme: follows system (light)')
     pg.locator('[data-theme-toggle]').click(); ok(pg.evaluate("document.documentElement.dataset.theme")=='dark','theme: toggle switches to dark')
@@ -60,8 +60,8 @@ try:
     pg.locator('[data-filter="all"]').click(); ok(pg.locator('[data-kind]:visible').count()==8,'work: All shows 8 entries')
     pg.locator('a.card',has_text='Breast cancer').click(); pg.wait_for_url('**/breast-cancer-progression/'); pg.locator('.toc a',has_text='What I cannot claim').click(); pg.wait_for_timeout(1600)
     ok(pg.locator('#limits').bounding_box()['y']<200,'project: table of contents scrolls to the section')
-    ok(pg.locator('.nav-links a[aria-current]').inner_text()=='Work','project: Work highlighted in the top bar')
-    pg.locator('.crumbs a',has_text='Work').click(); pg.wait_for_url('**/work/'); pg.locator('.brand').click(); pg.wait_for_url(BASE); ok(True,'breadcrumb and name link lead back')
+    ok(pg.locator('.nav-links a[aria-current]').inner_text()=='Projects','project: Work highlighted in the top bar')
+    pg.locator('.crumbs a',has_text='Projects').click(); pg.wait_for_url('**/work/'); pg.locator('.brand').click(); pg.wait_for_url(BASE); ok(True,'breadcrumb and name link lead back')
     ctx.close()
     # 4. without JavaScript and with reduced motion the content is still there
     ctx=b.new_context(viewport={'width':1440,'height':900},java_script_enabled=False); pg=ctx.new_page(); pg.goto(BASE)

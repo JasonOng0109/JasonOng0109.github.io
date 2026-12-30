@@ -409,6 +409,23 @@ ACTIONS = {  # name: (frames, frames per second, where it is used)
 }
 
 
+ICONS = {   # small still icons, 16 x 16
+    "trophy": ["YYYYYYYYYYYY", "YYYWYYYYYYYY", "Y.YWYYYYYY.Y", "Y.YYYYYYYY.Y", ".YYYYYYYYYY.", "...YYYYYY...", "....YYYY....",
+               ".....YY.....", ".....YY.....", "...YYYYYY...", "..NNNNNNNN.."],
+    "medal": ["TT........TT", ".TT......TT.", "..TT....TT..", "...TTTTTT...", "...YYYYYY...", "..YYYYYYYY..", "..YYYWWYYY..",
+              "..YYYWWYYY..", "..YYYYYYYY..", "...YYYYYY..."],
+    "star": [".....YY.....", ".....YY.....", "....YWYY....", "YYYYYWYYYYYY", ".YYYYYYYYYY.", "..YYYYYYYY..", "..YYYYYYYY..",
+             ".YYYY..YYYY.", ".YY......YY."],
+}
+
+
+def icon(name, outline):
+    f = Frame()
+    rows = ICONS[name]
+    f.art(rows, 2, 2 + (12 - len(rows)) // 2)
+    return f.image(outline).crop((0, 0, 16, 16))
+
+
 def favicon(wink=False):
     """16 x 16 head on a mint tile."""
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -456,6 +473,12 @@ def main():
         css.append(f'.px[data-a="{name}"]{{background-image:url({name}.png);animation:px-{name} {n / fps:.3g}s steps({n}) infinite}}\n'
                    f':root[data-theme="dark"] .px[data-a="{name}"]{{background-image:url({name}-dark.png)}}\n'
                    f"@keyframes px-{name}{{to{{background-position-x:calc({-W * n}px*var(--s))}}}}\n")
+    css.append(".pxi{display:inline-block;width:48px;height:48px;background-size:100% 100%;image-rendering:crisp-edges;image-rendering:pixelated;flex:none}\n")
+    for name in ICONS:
+        for suffix, col in OUTLINE.items():
+            icon(name, col).save(OUT / f"icon-{name}{suffix}.png", optimize=True)
+        css.append(f'.pxi[data-i="{name}"]{{background-image:url(icon-{name}.png)}}\n'
+                   f':root[data-theme="dark"] .pxi[data-i="{name}"]{{background-image:url(icon-{name}-dark.png)}}\n')
     css.append("@media (prefers-reduced-motion:reduce){.px{animation:none!important}}\n")
     (OUT / "sprites.css").write_text("".join(css), encoding="utf-8")
     (OUT / "sprites.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
@@ -492,6 +515,10 @@ def main():
     touch.alpha_composite(fav.resize((176, 176), Image.NEAREST), (2, 2))
     touch.convert("RGB").save(IMG / "apple-touch-icon.png", optimize=True)
     fav.resize((48, 48), Image.NEAREST).save(IMG / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    import base64, io
+    buf = io.BytesIO(); fav.resize((64, 64), Image.NEAREST).save(buf, format="PNG")
+    (IMG / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image width="64" height="64" style="image-rendering:pixelated" href="data:image/png;base64,'
+                                     + base64.b64encode(buf.getvalue()).decode() + '"/></svg>', encoding="utf-8")
     total = sum(p.stat().st_size for p in OUT.glob("*.png") if p.name != "preview.png")
     print(f"{len(ACTIONS)} actions, strips {total // 1024} KB in {OUT}")
 

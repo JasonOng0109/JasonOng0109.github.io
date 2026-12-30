@@ -61,4 +61,11 @@
 .px[data-a="hang-sleep"]{background-image:url(hang-sleep.png);animation:px-hang-sleep 2s steps(8) infinite}
 :root[data-theme="dark"] .px[data-a="hang-sleep"]{background-image:url(hang-sleep-dark.png)}
 @keyframes px-hang-sleep{to{background-position-x:calc(-320px*var(--s))}}
+.pxi{display:inline-block;width:48px;height:48px;background-size:100% 100%;image-rendering:crisp-edges;image-rendering:pixelated;flex:none}
+.pxi[data-i="trophy"]{background-image:url(icon-trophy.png)}
+:root[data-theme="dark"] .pxi[data-i="trophy"]{background-image:url(icon-trophy-dark.png)}
+.pxi[data-i="medal"]{background-image:url(icon-medal.png)}
+:root[data-theme="dark"] .pxi[data-i="medal"]{background-image:url(icon-medal-dark.png)}
+.pxi[data-i="star"]{background-image:url(icon-star.png)}
+:root[data-theme="dark"] .pxi[data-i="star"]{background-image:url(icon-star-dark.png)}
 @media (prefers-reduced-motion:reduce){.px{animation:none!important}}
