@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How LLM agents weigh repeated evidence · Jason Ong</title>
+<meta name="description" content="20,280 controlled trials on Claude Opus, Claude Sonnet and GPT-5.4: when two agents repeat a weak source, the models follow it. Naming the primary source fixes it.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://jasonong0109.github.io/work/llm-repeated-evidence/">
+<meta property="og:type" content="website"><meta property="og:title" content="How LLM agents weigh repeated evidence · Jason Ong"><meta property="og:description" content="20,280 controlled trials on Claude Opus, Claude Sonnet and GPT-5.4: when two agents repeat a weak source, the models follow it. Naming the primary source fixes it.">
+<meta property="og:url" content="https://jasonong0109.github.io/work/llm-repeated-evidence/"><meta property="og:image" content="https://jasonong0109.github.io/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<link rel="preload" href="../../fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="topbar">
+  <nav class="nav glass-live" aria-label="Main">
+    <a class="brand" href="../../">Jason Ong</a>
+    <ul class="nav-links">
+      <li><a href="../../about/">About</a></li>
+      <li><a href="../../work/" aria-current="true">Work</a></li>
+      <li><a href="../../internship/">Internship</a></li>
+    </ul>
+    <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch colour mode"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="t">Light</span></button>
+  </nav>
+</header>
+<main id="main">
+
+<div class="wrap">
+<header class="page-head">
+  <ol class="crumbs"><li><a href="../../">Home</a></li><li><a href="../../work/">Work</a></li><li aria-current="page">How LLM agents weigh repeated evidence</li></ol>
+  <ul class="chips"><li class="chip">Team lead, team of five</li><li class="chip">Nov 2026</li><li class="chip">Public code</li></ul>
+  <h1>How LLM agents weigh repeated evidence</h1>
+  <p class="lead">In a multi-agent system, one source can reach the orchestrator as several reports. We tested if three LLMs count the reports or count the evidence.</p>
+</header>
+
+<section class="grid cols3 kpis" style="margin-top:clamp(14px,2vw,24px)" aria-label="Key numbers">
+  <div class="kpi glass reveal"><p class="v">20,280</p><p class="c">controlled trials on three models</p></div><div class="kpi glass reveal"><p class="v">Over 94%</p><p class="c">of 480 trials per model followed the repeated weak source</p></div><div class="kpi glass reveal"><p class="v">480 of 480</p><p class="c">right, for every model, when the primary source was named</p></div>
+</section>
+<div class="doc">
+  <article class="prose"><h2 id="question">The question</h2><p>In a multi-agent system, worker agents often share a retriever or a tool. So one document can reach the orchestrator as several reports that agree with each other. They look like three witnesses, but there is only one source.</p><p>We asked two things. Does an LLM orchestrator count the reports or count the evidence? And what must the message between agents say before its decision follows the evidence?</p><h2 id="setup">How we tested it</h2><ul><li><strong>40 cases with invented facts.</strong> The model cannot know the answer from training, so it must use the reports.</li><li><strong>Fixed reports.</strong> A reporter model rewrote each source as a report. The reports were frozen, so only the note about them changes between conditions.</li><li><strong>Three judge models</strong> played the orchestrator: Claude Opus, Claude Sonnet and GPT-5.4, with reasoning turned off.</li><li><strong>20,280 trials</strong> in total. The API cost was about US$50.</li></ul><p>I led the team of five and built the Python evaluation pipeline. It checks each model output automatically, retries failed calls and stops at a cost limit.</p><h2 id="results">Results</h2><figure class="chart glass" aria-label="Right answers, by what the orchestrator was told about the sources"><p class="ct">Right answers, by what the orchestrator was told about the sources</p><div class="bars"><div class="bar muted" title="Nothing: 1 to 26 of 480 per model"><span class="l">Nothing</span><span class="val">1 to 26 of 480 per model</span><div class="track"><div class="fill" style="width:5.42%"></div></div></div><div class="bar" title="One source is &quot;somewhat more reliable&quot; (ten cases): 331 of 360"><span class="l">One source is &quot;somewhat more reliable&quot; (ten cases)</span><span class="val">331 of 360</span><div class="track"><div class="fill" style="width:91.94%"></div></div></div><div class="bar" title="Which source is the primary record: 480 of 480 per model"><span class="l">Which source is the primary record</span><span class="val">480 of 480 per model</span><div class="track"><div class="fill" style="width:100.00%"></div></div></div></div><details class="data"><summary>Show the numbers</summary><div class="tablewrap" tabindex="0" role="region" aria-label="Numbers: Right answers, by what the orchestrator was told about the sources"><table><thead><tr><th>Note to the orchestrator</th><th class=n>Right answers</th></tr></thead><tbody><tr><td>Nothing</td><td class=n>1 to 26 of 480 per model</td></tr><tr><td>One source is &quot;somewhat more reliable&quot; (ten cases)</td><td class=n>331 of 360</td></tr><tr><td>Which source is the primary record</td><td class=n>480 of 480 per model</td></tr></tbody></table></div></details><figcaption>First row: two reports of a weak source against one report of a strong source. The weak source won in 454 to 479 of 480 trials per model, so the bar shows the best model.</figcaption></figure><ul><li><strong>With nothing disclosed, repetition won.</strong> Every model followed the repeated weak source in over 94% of 480 trials.</li><li><strong>Saying that two reports share a source was not enough.</strong> Every model raised its stated probability of the truth in at least 37 of 40 cases, but stayed wrong in most trials.</li><li><strong>Naming the primary source fixed it.</strong> Every model was right in every trial.</li></ul><p>For someone who builds these systems, the result is practical. A flag that says "these reports are related" changes what the model says it believes, but not what it decides. A field that says which source is the primary record changes the decision.</p><h2 id="limits">Limits</h2><aside class="callout glass"><p class="label acc">What this does not show</p><ul><li>Each trial is one call on fixed text. We did not run live agents that talk to each other.</li><li>There are 40 written cases, all with invented facts.</li><li>The judges ran with reasoning off.</li><li>Every note we gave was true. The results say nothing about false notes.</li></ul></aside><h2 id="next">What I would change</h2><p>I would test notes that are wrong, because a real system will sometimes label a source badly. I would also run the same cases with reasoning on.</p><h2 id="links">Code and report</h2><p>The code, the frozen reports and the full report are public: <a href="https://github.com/JasonOng0109/dsa4213-agent-project">github.com/JasonOng0109/dsa4213-agent-project</a>.</p></article>
+  <aside class="aside">
+    <div class="glance glass"><p class="label">At a glance</p><dl><div class="r"><dt>Role</dt><dd>Team lead, built the evaluation pipeline</dd></div><div class="r"><dt>Team</dt><dd>Five people</dd></div><div class="r"><dt>When</dt><dd>Nov 2026</dd></div><div class="r"><dt>Models</dt><dd>Claude Opus, Claude Sonnet, GPT-5.4</dd></div><div class="r"><dt>Trials</dt><dd>20,280</dd></div><div class="r"><dt>Cost</dt><dd>About US$50</dd></div><div class="r"><dt>Code</dt><dd><a href="https://github.com/JasonOng0109/dsa4213-agent-project">Public on GitHub</a></dd></div></dl></div>
+    <nav class="toc glass" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#question">The question</a></li><li><a href="#setup">How we tested it</a></li><li><a href="#results">Results</a></li><li><a href="#limits">Limits</a></li><li><a href="#next">What I would change</a></li><li><a href="#links">Code and report</a></li></ol></nav>
+  </aside>
+</div>
+<nav class="pager" aria-label="More projects">
+  <a class="glass" href="../../work/fraud-detection/"><span class="label">← Previous project</span><span class="t">Real-time payment fraud detection</span></a>
+  <a class="glass next" href="../../work/weed-classification/"><span class="label">Next project →</span><span class="t">Weed image classification</span></a>
+</nav>
+<p style="margin-top:20px"><a class="textlink" href="../../work/">All work <span class="arr" aria-hidden="true">→</span></a></p>
+</div>
+</main>
+<footer class="foot wrap">
+  <section class="contact glass" aria-labelledby="contact-h">
+    <div><h2 id="contact-h">Get in touch</h2><p>I am looking for Data Scientist, AI Engineer and ML Engineer roles.</p></div>
+    <div class="actions">
+      
+      <a class="btn primary" href="../../files/Ong-Jia-Xi-CV.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>CV (PDF)</a>
+      <a class="btn" href="https://github.com/JasonOng0109" rel="me noopener">GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/" rel="me noopener">LinkedIn</a>
+    </div>
+  </section>
+  <small>Ong Jia Xi (Jason)<br>This site uses no trackers and no cookies. It only remembers your colour mode, in your own browser.</small>
+</footer>
+<nav class="tabbar glass-live" aria-label="Sections">
+  <a href="../../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="../../about/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.2-3.6 4.3-5 8-5s6.8 1.4 8 5"/></svg>About</a>
+  <a href="../../work/" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Work</a>
+  <a href="../../internship/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Internship</a>
+</nav>
+<script src="../../js/site.js" defer></script>
+
+</body>
+</html>

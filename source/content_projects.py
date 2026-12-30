@@ -1,0 +1,321 @@
+"""Project pages. Every number here comes from the source named in SOURCES.md. Do not round up, and do not add numbers from memory."""
+from charts import bars, forest, mini, flow
+
+M = True  # muted bar
+
+
+def P(*xs):
+    return "".join(f"<p>{x}</p>" for x in xs)
+
+
+def H(id_, t):
+    return f'<h2 id="{id_}">{t}</h2>'
+
+
+def UL(*xs):
+    return "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
+
+
+def CALL(label, *items):
+    return f'<aside class="callout glass"><p class="label acc">{label}</p>{UL(*items)}</aside>'
+
+
+def FIG(src, alt, cap, w, h):
+    return (f'<figure><div class="media free plain" style="background:#fff;padding:10px"><img src="{{{{rel}}}}img/{src}" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async"></div>'
+            f"<figcaption>{cap}</figcaption></figure>")
+
+
+# ---------------------------------------------------------------- fraud
+fraud_body = "".join([
+    H("problem", "The problem"),
+    P("For every online card payment, the system must answer before the payment is authorised: forward it, step it up (ask the customer for a second check), or block it.",
+      "The product owner cares about two things. Payments must complete quickly, and few customers should be interrupted. Our budget was a step-up on at most 2% of payments.",
+      "Stolen-card fraud often looks like a new customer with little history. A model that compares a payment with the card's past has nothing to compare. That gap was my part."),
+    H("system", "How the system is split"),
+    P("No single view of a payment sees every kind of fraud. So each of six components owns one question, and none of them decides. A decision layer turns their evidence into one action."),
+    flow([("Card profile deviation", "Does this look unlike what this card did before?", False),
+          ("Cold-start risk scorer", "How risky is this when the card has little or no past? This one is mine.", True),
+          ("Same-card velocity", "Is this part of a rapid burst on one card?", False),
+          ("Cross-entity linkage", "Does this card share a device, email or address with many others?", False),
+          ("CNP context risk", "Does this purchase look risky for what it is?", False),
+          ("Device and browser risk", "Are this device and browser linked to fraud?", False)]),
+    flow([("Decision layer", "Combines the six answers into one probability.", False), ("Forward, step up or block", "One action per payment, within the 2% budget.", False)]),
+    P("Two rules of the design matter for my component. A component that cannot answer returns a null with a reason, and a null never means low risk. And history divides the work: my scorer takes a card's first payments, and card profile deviation takes the rest."),
+    H("built", "What I built"),
+    P("<strong>Version 1</strong> scored only the first payment seen on a card. It was a LightGBM model with 54 features and fixed settings. A small store remembered which cards it had seen.",
+      "Then our error analysis found a gap. Card profile deviation starts at four earlier payments. So a card's second, third and fourth payments got no specialised score at all. On the validation slice these were 25.9% of the cases and 26.8% of the fraud, and the system stepped up 8 of them.",
+      "<strong>Version 2</strong> made four changes:"),
+    UL("<strong>More of a card's early history.</strong> It scores every payment with zero to three earlier payments. The two models now meet with no gap and no overlap. I agreed the boundary with the owner of the other model.",
+       "<strong>A new output.</strong> It reports how many earlier payments the card has, so the decision layer can weigh the other model's score.",
+       "<strong>More inputs.</strong> Seven features from the card's earlier payments, and 41 data columns that version 1 did not read. The model now has 93 features and was trained on 241,165 rows.",
+       "<strong>A real probability.</strong> The score goes through Platt scaling, so it means a probability of fraud on these cases. The calibration error on validation is 0.004."),
+    P("The model runs in Docker and reads payments from a message queue. I checked that serving gives the same output as training: all 59,054 validation rows, sent one at a time through the queue, gave zero mismatches."),
+    H("results", "Results"),
+    bars("How well the scorer ranks fraud (PR-AUC on the validation slice)",
+         [("All scored cases, version 1", .436, "0.436", M), ("All scored cases, version 2", .630, "0.630"),
+          ("First payment on a card, version 1", .488, "0.488", M), ("First payment on a card, version 2", .652, "0.652"),
+          ("Second to fourth payment, version 1", .400, "0.400", M), ("Second to fourth payment, version 2", .611, "0.611")],
+         1.0, legend=[("Version 2", ""), ("Version 1", "n")], head=("Cases", "PR-AUC"),
+         note="Higher is better and 1.0 is perfect. A random ranking would score about 0.036, the fraud rate. Version 1 never scored second to fourth payments when it ran, so its number there comes from applying the old model offline."),
+    P("On all scored cases the gain is 0.193, with a 95% interval from 0.166 to 0.221. The top 1% of cases by score is 91.5% fraud.",
+      "The second test is the one that counts: the whole system, on the same 59,054 payments in the same order, with the decision thresholds unchanged."),
+    bars("Frauds caught by the whole system (2,061 frauds in the validation slice)",
+         [("With scorer version 1", 81, "81", M), ("With scorer version 2", 400, "400")], 2061, head=("System", "Frauds caught"),
+         note="The full width is all 2,061 frauds. The paired difference is 319, with a 95% interval from 282 to 353."),
+    bars("Payments stepped up, as a share of all payments",
+         [("With scorer version 1", .17, "0.17%", M), ("With scorer version 2", .73, "0.73%"), ("Budget from the product owner", 2.0, "2.00%", M)], 2.0,
+         head=("System", "Share stepped up"), note="Version 2 also blocked 53 payments, and every one of them was fraud. Of all the payments the system acted on, about 82% were fraud."),
+    P("One call to the scorer takes 9.4 ms at the 99th percentile on the course server. After validation, the system scored a simulated stream of 100,000 transactions run by the course."),
+    H("decisions", "Two decisions I can explain"),
+    P("<strong>I kept version 2 out of the first live batch.</strong> It was built and tested, but the first batch already brought one change: its data started a month after our training data. If version 2 went live at the same moment, no monitor could tell a change we shipped from a change in the world. It went live in the second batch.",
+      "<strong>Version 2.1 changed no model file.</strong> A live batch sent one card field in a different number format. I changed only the code that reads the card key, and published it as a new version. A version is never rebuilt or overwritten."),
+    H("limits", "Limits"),
+    CALL("What this does not do",
+         "The system still misses most frauds. It caught 400 of 2,061, which is about one in five.",
+         "One target was missed. The share of fraud among step-ups fell from 81.8% to 80.1%, and the plan said it must not fall.",
+         "The scorer is weak on one product type that never has identity data: PR-AUC 0.165 there, against 0.804 on the other products.",
+         "Full-system latency was 55.6 ms at the 95th percentile, against a 50 ms target.",
+         "The validation figures are probably optimistic. Fraud rings that were active at the end of training continue into validation."),
+    H("next", "What I would change"),
+    UL("Add a monitor for the four masked data columns that carry much of the gain. Their meaning is hidden, so if the live stream filled them differently, the score would move and nothing would warn us.",
+       "Validate on a slice with a time gap after training, to see how much of the result comes from fraud rings that span both.",
+       "Work on the product type with no identity data, where the score says least."),
+    H("credit", "Credit"),
+    P("We were a team of six, and I led it. The other five components and the decision layer belong to my teammates. The repository is private and belongs to the course, so there is no code on this page."),
+])
+
+# ---------------------------------------------------------------- llm
+llm_body = "".join([
+    H("question", "The question"),
+    P("In a multi-agent system, worker agents often share a retriever or a tool. So one document can reach the orchestrator as several reports that agree with each other. They look like three witnesses, but there is only one source.",
+      "We asked two things. Does an LLM orchestrator count the reports or count the evidence? And what must the message between agents say before its decision follows the evidence?"),
+    H("setup", "How we tested it"),
+    UL("<strong>40 cases with invented facts.</strong> The model cannot know the answer from training, so it must use the reports.",
+       "<strong>Fixed reports.</strong> A reporter model rewrote each source as a report. The reports were frozen, so only the note about them changes between conditions.",
+       "<strong>Three judge models</strong> played the orchestrator: Claude Opus, Claude Sonnet and GPT-5.4, with reasoning turned off.",
+       "<strong>20,280 trials</strong> in total. The API cost was about US$50."),
+    P("I led the team of five and built the Python evaluation pipeline. It checks each model output automatically, retries failed calls and stops at a cost limit."),
+    H("results", "Results"),
+    bars("Right answers, by what the orchestrator was told about the sources",
+         [("Nothing", 26 / 480 * 100, "1 to 26 of 480 per model", M),
+          ("One source is \"somewhat more reliable\" (ten cases)", 331 / 360 * 100, "331 of 360"),
+          ("Which source is the primary record", 100, "480 of 480 per model")], 100, head=("Note to the orchestrator", "Right answers"),
+         note="First row: two reports of a weak source against one report of a strong source. The weak source won in 454 to 479 of 480 trials per model, so the bar shows the best model."),
+    UL("<strong>With nothing disclosed, repetition won.</strong> Every model followed the repeated weak source in over 94% of 480 trials.",
+       "<strong>Saying that two reports share a source was not enough.</strong> Every model raised its stated probability of the truth in at least 37 of 40 cases, but stayed wrong in most trials.",
+       "<strong>Naming the primary source fixed it.</strong> Every model was right in every trial."),
+    P("For someone who builds these systems, the result is practical. A flag that says \"these reports are related\" changes what the model says it believes, but not what it decides. A field that says which source is the primary record changes the decision."),
+    H("limits", "Limits"),
+    CALL("What this does not show",
+         "Each trial is one call on fixed text. We did not run live agents that talk to each other.",
+         "There are 40 written cases, all with invented facts.",
+         "The judges ran with reasoning off.",
+         "Every note we gave was true. The results say nothing about false notes."),
+    H("next", "What I would change"),
+    P("I would test notes that are wrong, because a real system will sometimes label a source badly. I would also run the same cases with reasoning on."),
+    H("links", "Code and report"),
+    P('The code, the frozen reports and the full report are public: <a href="https://github.com/JasonOng0109/dsa4213-agent-project">github.com/JasonOng0109/dsa4213-agent-project</a>.'),
+])
+
+# ---------------------------------------------------------------- weed
+weed_body = "".join([
+    H("problem", "The problem"),
+    P("Weed classifiers are usually trained on plants from one region. We combined two public datasets, DeepWeeds from Australia and Weed25 from China, into one task with 33 weed species and a background class.",
+      "The team compared three models on the same split: ResNet50, YOLOv11 and a Vision Transformer. I led the team of six and built the Vision Transformer."),
+    H("built", "What I built"),
+    P("I fine-tuned a pretrained ViT-Base (patch 16, 224 pixels). The first version unfroze the last two blocks and the classification head. Its validation loss stopped improving while the training loss kept falling, so it was overfitting.",
+      "The second version changed the training, not the architecture:"),
+    UL("Stronger augmentation: RandAugment, random erasing and colour jitter.",
+       "Label smoothing inside the focal loss, and dropout of 0.3 before the classifier.",
+       "One more block unfrozen. 21.3 million of 85.8 million parameters were trainable, which is 25%.",
+       "A cosine learning-rate schedule with warm restarts, and more patience before early stopping."),
+    P("The largest class has 6,374 training images and the smallest has 102, a ratio of 62 to 1. I handled this with focal loss and with batches that are stratified by class."),
+    H("results", "Results"),
+    bars("Test accuracy on 3,122 images", [("ViT-Base (mine)", 97.2, "97.2%"), ("YOLOv11", 92, "92%", M), ("ResNet50", 86, "86%", M)], 100,
+         head=("Model", "Accuracy"), note="My model's macro F1 is 0.98, with macro precision 0.979 and macro recall 0.986."),
+    bars("Accuracy of my model by class size",
+         [("23 rare classes, under 500 training images each", 99.7, "99.7% on average"), ("10 medium classes, 500 to 1,000 images", 96.3, "96.3% on average"),
+          ("Background class, 6,374 images", 95.1, "95.1%")], 100, head=("Group of classes", "Accuracy"),
+         note="The rare classes are not the weak ones. The two lowest classes are both medium-sized: 86.7% and 88.2%."),
+    FIG("weed-training.webp", "Six line plots by training epoch: loss, accuracy, validation precision, validation recall, validation F1 and validation AUC-PRC", "Training history of version 2, from my notebook. The validation loss keeps falling, unlike in version 1. The best checkpoint is from epoch 20.", 1789, 990),
+    FIG("weed-confusion.webp", "Confusion matrix of 34 classes with most counts on the diagonal", "Confusion matrix on the 3,122 held-out images, from my notebook. Class 0 is the background. Most of the errors involve the background class.", 1482, 1390),
+    P("The team also tested rotation. Accuracy changed by under 1.5 points across eight rotation angles."),
+    H("limits", "Limits"),
+    CALL("What this does not show",
+         "The test images come from the same two datasets as the training images. The project does not show how the model does in a third region.",
+         "Two medium-sized classes are clearly weaker than the rest, at 86.7% and 88.2%.",
+         "Most errors are between a weed and the background class. In a field, that is the error that matters."),
+    H("credit", "Credit"),
+    P("Teammates built the YOLOv11 and ResNet50 models and did most of the explainability work. The Vision Transformer and its training are mine."),
+])
+
+# ---------------------------------------------------------------- breast cancer (ASD-STE100 style, after the repository's own documents)
+bc_body = "".join([
+    H("question", "What I wanted to know"),
+    P("A patient with advanced breast cancer starts a treatment based on ribociclib. At day 99, I want to rank patients by how soon the disease will get worse. This event is called progression.",
+      "But many models work where they were built and fail somewhere else. So I asked four questions:"),
+    "<ol><li>How much ranking ability does a model lose when it moves to a different type of patient?</li><li>How much do the first 99 days add to what was known at day 0?</li>"
+    "<li>Does it help to pull a model towards risk factors from published studies?</li><li>Do boosted trees beat a simpler Cox model?</li></ol>",
+    P("I fixed these questions and the analysis plan before I fitted any model to the real data."),
+    H("data", "The data"),
+    P("The data comes from a Novartis competition on Kaggle. The training patients are from a registry, which records normal care. Some of the hidden test patients are from a clinical trial."),
+    UL("There are 1,146 training patients. All of them were progression-free at day 99.",
+       "606 patients (53%) progressed. The other 540 are censored. This means that their follow-up stopped before a progression was seen.",
+       "The real data stays on Kaggle. Only summaries are on this page. There are no patient rows here."),
+    H("method", "How I compared models fairly"),
+    P("My main measure is the concordance index. Take two patients where I know who progressed first. The concordance index is the share of such pairs that the model puts in the right order. A coin toss gives 0.5, and a perfect ranking gives 1.",
+      "I compared four Cox models and one model with boosted trees. A Cox model gives each patient a risk score, which is a weighted sum of the features.",
+      "<strong>Ordinary comparison.</strong> I used cross-validation with five parts, and I repeated it 10 times.",
+      "<strong>Comparison under a shift.</strong> I cannot see the outcomes of the trial patients. So I imitated a shift inside the registry. For example, I trained on patients under 60 and tested on patients of 60 and over.",
+      "A small training set also hurts a model. So each time, I trained a second model on a mix of all patients, with the same number of patients. The difference between the two models is the shift penalty."),
+    H("found", "What I found"),
+    forest("Ranking ability of the five models (concordance index)",
+           [("Cox, 10 features from day 0", .5935, .57, .6178, ""), ("Cox, all features from day 0", .6173, .5949, .6396, ""),
+            ("Cox, all features up to day 99", .6235, .6019, .6466, "em"), ("Cox with published factors", .623, .6008, .6463, ""),
+            ("Boosted trees", .6137, .5918, .6358, "")], .5, .68, .5, [.5, .55, .6, .65], head=("Model", "Concordance index", "95% interval"),
+           note="Ordinary cross-validation. The dashed line is a coin toss. The line through each dot is its 95% confidence interval."),
+    P("The concordance index of the full Cox model is 0.62. This is better than a coin toss, but far from perfect."),
+    forest("Shift penalty: ranking ability lost on a different type of patient",
+           [("Train on patients a trial would probably exclude", .0048, -.0152, .0254, "muted"), ("Train under 60, test 60 and over", .0262, .0088, .0443, ""),
+            ("Train 60 and over, test under 60", .0271, .0055, .0502, ""), ("Train on few metastatic sites, test on more", .0245, .0081, .0432, ""),
+            ("Train on more metastatic sites, test on few", -.0083, -.0231, .0074, "muted"), ("Average of the five", .0149, .0051, .0245, "em")],
+           -.03, .06, 0, [-.02, 0, .02, .04], head=("Contrast", "Shift penalty", "95% interval"),
+           note="Right of the dashed line means that the model lost ranking ability. Grey rows have an interval that includes zero."),
+    UL("<strong>Question 1.</strong> I detected a loss. The average shift penalty is 0.015 (95% interval 0.005 to 0.025). In short, about 15 more pairs in every 1,000 are in the wrong order.",
+       "<strong>Question 2.</strong> I detected no gain from the first 99 days: 0.006 (-0.005 to 0.018). The interval includes zero.",
+       "<strong>Question 3.</strong> Published factors helped under a shift. They recovered 0.016 on average (0.004 to 0.030). In ordinary cross-validation there was no gain.",
+       "<strong>Question 4.</strong> Boosted trees did not beat the Cox model: -0.010 (-0.020 to 0.001)."),
+    P("The contrast closest to my real question trains on only 104 patients, and there I detected no loss. So it is a weak test."),
+    H("time", "From a rank to a time"),
+    P("After three versions and more than 80 models, each gain was small. So I asked a different question: how long will about 90% of patients like her stay without progression? I call this day the safe limit."),
+    '<div class="tablewrap" tabindex="0" role="region" aria-label="Safe limit by risk group"><table><thead><tr><th>Patient</th><th class="n">Safe limit, in months after day 99</th></tr></thead><tbody>'
+    '<tr><td>Low risk (10th percentile)</td><td class="n">9.0</td></tr><tr><td>Middle risk</td><td class="n">5.4</td></tr>'
+    '<tr><td>High risk (90th percentile)</td><td class="n">2.6</td></tr><tr><td>One limit for everybody</td><td class="n">4.5</td></tr></tbody></table></div>',
+    bars("Patients in the highest-risk group who passed their safe limit", [("One limit for everybody", 79, "79%", M), ("Personal limits", 88, "88%"), ("The promise", 90, "90%", M)], 100,
+         head=("Type of limit", "Share who passed it"), note="One limit for everybody is wrong for the patients who need it most."),
+    H("decisions", "Decisions I made, and why"),
+    '<div class="tablewrap" tabindex="0" role="region" aria-label="Decisions and reasons"><table><thead><tr><th>What I decided</th><th>Why</th></tr></thead><tbody>'
+    "<tr><td>I study transport, and not the leaderboard rank</td><td>Many teams have tied scores, so the rank among them is mostly noise</td></tr>"
+    "<tr><td>The real data stays on Kaggle, and only summaries leave</td><td>The competition rules do not allow sharing with people who are not participants</td></tr>"
+    "<tr><td>Each shift contrast has a control group of the same training size</td><td>Otherwise a small training set looks like a shift effect</td></tr>"
+    "<tr><td>I do not guess the meaning of masked columns</td><td>The masking is deliberate</td></tr>"
+    "<tr><td>I fix the tree settings and do not tune them</td><td>1,146 patients cannot support a wide search</td></tr>"
+    "<tr><td>Each question has one primary comparison</td><td>Five contrasts and five models give many differences, and some would look real by chance</td></tr>"
+    "</tbody></table></div>",
+    H("limits", "What I cannot claim"),
+    CALL("Limits",
+         "This study does not test real trial patients. An imitated shift is not the real one.",
+         "The five contrasts reuse the same 1,146 patients, so they are not five independent studies.",
+         "The intervals are probably a bit too narrow.",
+         "The results hold only for patients who are progression-free at day 99.",
+         "My public score is 0.69, and most teams have 0.72. So my models are below most teams, and I do not know why.",
+         "This is research and education only. It is not a medical device, and I make no clinical claim."),
+    H("next", "What I would do differently"),
+    UL("I would save the weights of the model with published factors. My table of effects comes from the full Cox model.",
+       "I would plan the check on small training sets before the results, and not after.",
+       "I would run a formal test of the proportional hazards assumption.",
+       "I would choose the model and report its score on different patients. Now the score of version 1 is a little optimistic."),
+])
+
+# ---------------------------------------------------------------- xai
+xai_body = "".join([
+    H("problem", "The problem"),
+    P("A heat map shows which pixels a model used for its answer. But different explanation methods give different heat maps for the same X-ray, and so do different model architectures. If the maps disagree, which one should a doctor believe?",
+      "Inventing a better explanation method needs a lot of resources. I tried something cheaper: fuse the maps, in the way an ensemble fuses models, and measure if they agree more."),
+    H("setup", "Setup"),
+    UL("<strong>Data.</strong> A down-sampled version of the CheXpert chest X-ray dataset, about 65,000 training images at 320 by 320 pixels.",
+       "<strong>Task.</strong> One yes-or-no question: does the X-ray show an enlarged heart?",
+       "<strong>Five models.</strong> ResNet50, DenseNet121, EfficientNet-B4, ViT-Base and Swin-Tiny. I fine-tuned each one to about the same quality (AUROC near 0.85), so that a difference between maps is not a difference in accuracy.",
+       "<strong>Four explanation methods.</strong> Grad-CAM, Integrated Gradients, SHAP and LIME.",
+       "<strong>2,000 images</strong>, sampled so that the classes stay balanced. That gives 20 heat maps for each image."),
+    H("method", "The method"),
+    P("<strong>A consistency score.</strong> For two heat maps, I compute one minus their normalised Manhattan distance. A score of 1 means that the maps are identical.",
+      "<strong>A fusion rule.</strong> I compared three rules: the mean, the maximum, and a variance-weighted rule that I designed. In my rule, a map with lower variance gets more weight.",
+      "<strong>Three levels of fusion.</strong>"),
+    flow([("Across methods", "The 4 maps of one model become one map.", False), ("Across models", "The 5 maps of one method become one map.", False),
+          ("Across everything", "All 20 maps of one image become one map.", False)]),
+    H("results", "Results"),
+    bars("Agreement between heat maps (consistency score, where 1 means identical)",
+         [("Before fusion, on average", .51, "0.51", M), ("After variance-weighted fusion", .68, "0.51 + 0.17")], 1.0, head=("Maps", "Consistency score"),
+         note="The variance-weighted rule raised agreement more than mean fusion and max fusion did."),
+    P("The maps disagreed more between methods than between architectures. So the choice of explanation method matters more than the choice of model.",
+      "After fusion, the maps put less weight on marks such as labels on the film, and more on the chest."),
+    H("limits", "Limits"),
+    CALL("What this does not show",
+         "Agreement is not correctness. Twenty maps can agree and all be wrong.",
+         "A part of the gain is expected from averaging alone.",
+         "No radiologist checked the maps.",
+         "The work is a course project and is not published."),
+    H("next", "What I would change"),
+    P("I would test the fused maps against regions marked by radiologists, and add a lung mask so that the fusion cannot reward attention outside the chest."),
+    P('<span class="note">This page shows no X-rays. The dataset is shared under a research-use agreement, so I do not republish its images.</span>'),
+])
+
+PROJECTS = [
+    dict(slug="fraud-detection", kind="team", title="Real-time payment fraud detection",
+         meta="Team lead, team of six · Nov 2026", tags=["Team lead, team of six", "Nov 2026", "Course grade A+"],
+         lead="A system of six models that decides, before a card payment is authorised, to forward it, to ask for a second check, or to block it. I led the team and owned one model: the risk scorer for cards with almost no history.",
+         desc="A LightGBM risk scorer for cards with zero to three past transactions, inside a six-model fraud system. What I built, the results and the limits.",
+         metric="400 of 2,061", cap="validation frauds caught, up from 81, at about 82% precision. My model: the risk scorer for cards with zero to three past transactions.",
+         limit="Limit: the system still misses most frauds.",
+         thumb=mini([("Frauds caught before", 81, "81", True), ("After my redesign", 400, "400 of 2,061", False)], 2061),
+         glance=[("Role", "Team lead, owner of the cold-start risk scorer"), ("Team", "Six people"), ("When", "Nov 2026"), ("Model", "LightGBM, 93 features"),
+                 ("Trained on", "241,165 rows"), ("Serving", "Docker, message queue"), ("Latency", "p99 9.4 ms per call"), ("Code", "Private course repository")],
+         kpis=[("0.436 to 0.630", "PR-AUC of my scorer, version 1 to version 2"), ("400 of 2,061", "validation frauds caught by the system, up from 81"), ("9.4 ms", "99th percentile for one call to my model")],
+         demo="fraud", body=fraud_body),
+    dict(slug="llm-repeated-evidence", kind="team", title="How LLM agents weigh repeated evidence",
+         meta="Team lead, team of five · Nov 2026", tags=["Team lead, team of five", "Nov 2026", "Public code"],
+         lead="In a multi-agent system, one source can reach the orchestrator as several reports. We tested if three LLMs count the reports or count the evidence.",
+         desc="20,280 controlled trials on Claude Opus, Claude Sonnet and GPT-5.4: when two agents repeat a weak source, the models follow it. Naming the primary source fixes it.",
+         metric="Over 94%", cap="of 480 trials followed a weak source after two agents repeated it. 20,280 trials on three models.",
+         limit="Limit: single calls, 40 written cases.",
+         thumb=mini([("Followed the repeated weak source", 94.6, "over 94%", False), ("Right when the primary source was named", 100, "480 of 480", True)], 100),
+         glance=[("Role", "Team lead, built the evaluation pipeline"), ("Team", "Five people"), ("When", "Nov 2026"), ("Models", "Claude Opus, Claude Sonnet, GPT-5.4"),
+                 ("Trials", "20,280"), ("Cost", "About US$50"), ("Code", '<a href="https://github.com/JasonOng0109/dsa4213-agent-project">Public on GitHub</a>')],
+         kpis=[("20,280", "controlled trials on three models"), ("Over 94%", "of 480 trials per model followed the repeated weak source"), ("480 of 480", "right, for every model, when the primary source was named")],
+         demo=None, body=llm_body),
+    dict(slug="weed-classification", kind="team", title="Weed image classification",
+         meta="Team lead, team of six · Nov 2025", tags=["Team lead, team of six", "Nov 2025", "Computer vision"],
+         lead="A course project on 33 weed species from Australia and China. I led the team of six and built the Vision Transformer, which was the best of our three models.",
+         desc="A fine-tuned ViT-Base on 33 weed species from two countries: 97.2% accuracy on 3,122 test images, with a 62 to 1 class imbalance.",
+         metric="97.2%", cap="accuracy on 3,122 test images of 33 species. My model: the Vision Transformer.",
+         limit="Hard part: class imbalance of 62 to 1.",
+         thumb=mini([("ViT-Base (mine)", 97.2, "97.2%", False), ("YOLOv11", 92, "92%", True), ("ResNet50", 86, "86%", True)], 100),
+         glance=[("Role", "Team lead, built the Vision Transformer"), ("Team", "Six people"), ("When", "Nov 2025"), ("Model", "ViT-Base, 25% of parameters trained"),
+                 ("Data", "DeepWeeds and Weed25, 33 species"), ("Test set", "3,122 images")],
+         kpis=[("97.2%", "accuracy on 3,122 test images"), ("0.98", "macro F1 across 34 classes"), ("62 to 1", "largest class against smallest class")],
+         demo=None, body=weed_body),
+    dict(slug="breast-cancer-progression", kind="individual", title="Breast cancer progression modelling",
+         meta="Individual · Kaggle · Dec 2026", tags=["Individual", "Kaggle", "Dec 2026"],
+         lead="Does a progression model from routine care still work on a different type of patient? I tested this with survival models on 1,146 patients.",
+         desc="Cox survival models on 1,146 patients: concordance 0.62, a measured loss of 0.015 on a different type of patient, and what I cannot claim.",
+         metric="0.62", cap="concordance on 1,146 patients, where 0.50 is chance. Cox models and gradient-boosted trees.",
+         limit="Limit: public score is below most teams.",
+         thumb=mini([("A coin toss", .5, "0.50", True), ("My model", .62, "0.62", False)], 1.0),
+         glance=[("Role", "Individual project"), ("When", "Dec 2026"), ("Data", "1,146 patients, 606 progressions"), ("Models", "Cox models, boosted trees"),
+                 ("Measure", "Concordance index"), ("Code", "Private. The data rules do not allow sharing")],
+         kpis=[("0.62", "concordance index, where 0.50 is a coin toss"), ("0.015", "ranking ability lost on a different type of patient (95% interval 0.005 to 0.025)"),
+               ("88%", "of the highest-risk group passed a personal safe limit, against 79% with one limit")],
+         demo=None, body=bc_body),
+    dict(slug="chest-xray-attribution", kind="individual", title="Unified attribution for chest X-rays",
+         meta="Individual · HKUST (Guangzhou) · Jul 2025", tags=["Individual", "HKUST (Guangzhou) summer course", "Jul 2025"],
+         lead="Different explanation methods give different heat maps for the same X-ray. I tested if fusing the maps makes them agree more.",
+         desc="Four explanation methods on five models, 20 heat maps for each of 2,000 chest X-rays, and a variance-weighted fusion rule that raised agreement by 0.17.",
+         metric="+0.17", cap="agreement between heat maps, from an average of 0.51. 4 explanation methods on 5 models.",
+         limit="Limit: agreement is not correctness.",
+         thumb=mini([("Agreement before fusion", .51, "0.51", True), ("After fusion", .68, "+0.17", False)], 1.0),
+         glance=[("Role", "Individual project"), ("When", "Jul 2025"), ("Course", "Deep Learning, HKUST (Guangzhou)"), ("Models", "5, fine-tuned on about 65,000 X-rays"),
+                 ("Methods", "Grad-CAM, Integrated Gradients, SHAP, LIME"), ("Images", "2,000, with 20 heat maps each")],
+         kpis=[("20", "heat maps for each image: 4 methods on 5 models"), ("2,000", "chest X-rays explained"), ("+0.17", "agreement after fusion, from an average of 0.51")],
+         demo=None, body=xai_body),
+]
+
+# Other public work. Kept short on purpose: no result is claimed for work that is not finished.
+MORE = [
+    dict(kind="progress", title="VQ-VAE latent nudging", meta="Individual · in progress",
+         text="Can a small change in a model's latent space explain why an image gets its label? This project is not finished, so I claim no result yet.",
+         url="https://github.com/JasonOng0109/vq-vae", cta="Repository on GitHub"),
+    dict(kind="teaching", title="Direct Preference Optimisation notebook", meta="Workshop material · 2026",
+         text="The notebook and data for a workshop I taught on Direct Preference Optimisation, a way to fine-tune a language model from pairs of preferred and rejected answers.",
+         url="https://github.com/JasonOng0109/dpo-public", cta="Repository on GitHub"),
+]

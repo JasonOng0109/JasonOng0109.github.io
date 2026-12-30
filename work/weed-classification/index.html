@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Weed image classification · Jason Ong</title>
+<meta name="description" content="A fine-tuned ViT-Base on 33 weed species from two countries: 97.2% accuracy on 3,122 test images, with a 62 to 1 class imbalance.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://jasonong0109.github.io/work/weed-classification/">
+<meta property="og:type" content="website"><meta property="og:title" content="Weed image classification · Jason Ong"><meta property="og:description" content="A fine-tuned ViT-Base on 33 weed species from two countries: 97.2% accuracy on 3,122 test images, with a 62 to 1 class imbalance.">
+<meta property="og:url" content="https://jasonong0109.github.io/work/weed-classification/"><meta property="og:image" content="https://jasonong0109.github.io/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<link rel="preload" href="../../fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="topbar">
+  <nav class="nav glass-live" aria-label="Main">
+    <a class="brand" href="../../">Jason Ong</a>
+    <ul class="nav-links">
+      <li><a href="../../about/">About</a></li>
+      <li><a href="../../work/" aria-current="true">Work</a></li>
+      <li><a href="../../internship/">Internship</a></li>
+    </ul>
+    <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch colour mode"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="t">Light</span></button>
+  </nav>
+</header>
+<main id="main">
+
+<div class="wrap">
+<header class="page-head">
+  <ol class="crumbs"><li><a href="../../">Home</a></li><li><a href="../../work/">Work</a></li><li aria-current="page">Weed image classification</li></ol>
+  <ul class="chips"><li class="chip">Team lead, team of six</li><li class="chip">Nov 2025</li><li class="chip">Computer vision</li></ul>
+  <h1>Weed image classification</h1>
+  <p class="lead">A course project on 33 weed species from Australia and China. I led the team of six and built the Vision Transformer, which was the best of our three models.</p>
+</header>
+
+<section class="grid cols3 kpis" style="margin-top:clamp(14px,2vw,24px)" aria-label="Key numbers">
+  <div class="kpi glass reveal"><p class="v">97.2%</p><p class="c">accuracy on 3,122 test images</p></div><div class="kpi glass reveal"><p class="v">0.98</p><p class="c">macro F1 across 34 classes</p></div><div class="kpi glass reveal"><p class="v">62 to 1</p><p class="c">largest class against smallest class</p></div>
+</section>
+<div class="doc">
+  <article class="prose"><h2 id="problem">The problem</h2><p>Weed classifiers are usually trained on plants from one region. We combined two public datasets, DeepWeeds from Australia and Weed25 from China, into one task with 33 weed species and a background class.</p><p>The team compared three models on the same split: ResNet50, YOLOv11 and a Vision Transformer. I led the team of six and built the Vision Transformer.</p><h2 id="built">What I built</h2><p>I fine-tuned a pretrained ViT-Base (patch 16, 224 pixels). The first version unfroze the last two blocks and the classification head. Its validation loss stopped improving while the training loss kept falling, so it was overfitting.</p><p>The second version changed the training, not the architecture:</p><ul><li>Stronger augmentation: RandAugment, random erasing and colour jitter.</li><li>Label smoothing inside the focal loss, and dropout of 0.3 before the classifier.</li><li>One more block unfrozen. 21.3 million of 85.8 million parameters were trainable, which is 25%.</li><li>A cosine learning-rate schedule with warm restarts, and more patience before early stopping.</li></ul><p>The largest class has 6,374 training images and the smallest has 102, a ratio of 62 to 1. I handled this with focal loss and with batches that are stratified by class.</p><h2 id="results">Results</h2><figure class="chart glass" aria-label="Test accuracy on 3,122 images"><p class="ct">Test accuracy on 3,122 images</p><div class="bars"><div class="bar" title="ViT-Base (mine): 97.2%"><span class="l">ViT-Base (mine)</span><span class="val">97.2%</span><div class="track"><div class="fill" style="width:97.20%"></div></div></div><div class="bar muted" title="YOLOv11: 92%"><span class="l">YOLOv11</span><span class="val">92%</span><div class="track"><div class="fill" style="width:92.00%"></div></div></div><div class="bar muted" title="ResNet50: 86%"><span class="l">ResNet50</span><span class="val">86%</span><div class="track"><div class="fill" style="width:86.00%"></div></div></div></div><details class="data"><summary>Show the numbers</summary><div class="tablewrap" tabindex="0" role="region" aria-label="Numbers: Test accuracy on 3,122 images"><table><thead><tr><th>Model</th><th class=n>Accuracy</th></tr></thead><tbody><tr><td>ViT-Base (mine)</td><td class=n>97.2%</td></tr><tr><td>YOLOv11</td><td class=n>92%</td></tr><tr><td>ResNet50</td><td class=n>86%</td></tr></tbody></table></div></details><figcaption>My model&#x27;s macro F1 is 0.98, with macro precision 0.979 and macro recall 0.986.</figcaption></figure><figure class="chart glass" aria-label="Accuracy of my model by class size"><p class="ct">Accuracy of my model by class size</p><div class="bars"><div class="bar" title="23 rare classes, under 500 training images each: 99.7% on average"><span class="l">23 rare classes, under 500 training images each</span><span class="val">99.7% on average</span><div class="track"><div class="fill" style="width:99.70%"></div></div></div><div class="bar" title="10 medium classes, 500 to 1,000 images: 96.3% on average"><span class="l">10 medium classes, 500 to 1,000 images</span><span class="val">96.3% on average</span><div class="track"><div class="fill" style="width:96.30%"></div></div></div><div class="bar" title="Background class, 6,374 images: 95.1%"><span class="l">Background class, 6,374 images</span><span class="val">95.1%</span><div class="track"><div class="fill" style="width:95.10%"></div></div></div></div><details class="data"><summary>Show the numbers</summary><div class="tablewrap" tabindex="0" role="region" aria-label="Numbers: Accuracy of my model by class size"><table><thead><tr><th>Group of classes</th><th class=n>Accuracy</th></tr></thead><tbody><tr><td>23 rare classes, under 500 training images each</td><td class=n>99.7% on average</td></tr><tr><td>10 medium classes, 500 to 1,000 images</td><td class=n>96.3% on average</td></tr><tr><td>Background class, 6,374 images</td><td class=n>95.1%</td></tr></tbody></table></div></details><figcaption>The rare classes are not the weak ones. The two lowest classes are both medium-sized: 86.7% and 88.2%.</figcaption></figure><figure><div class="media free plain" style="background:#fff;padding:10px"><img src="../../img/weed-training.webp" alt="Six line plots by training epoch: loss, accuracy, validation precision, validation recall, validation F1 and validation AUC-PRC" width="1789" height="990" loading="lazy" decoding="async"></div><figcaption>Training history of version 2, from my notebook. The validation loss keeps falling, unlike in version 1. The best checkpoint is from epoch 20.</figcaption></figure><figure><div class="media free plain" style="background:#fff;padding:10px"><img src="../../img/weed-confusion.webp" alt="Confusion matrix of 34 classes with most counts on the diagonal" width="1482" height="1390" loading="lazy" decoding="async"></div><figcaption>Confusion matrix on the 3,122 held-out images, from my notebook. Class 0 is the background. Most of the errors involve the background class.</figcaption></figure><p>The team also tested rotation. Accuracy changed by under 1.5 points across eight rotation angles.</p><h2 id="limits">Limits</h2><aside class="callout glass"><p class="label acc">What this does not show</p><ul><li>The test images come from the same two datasets as the training images. The project does not show how the model does in a third region.</li><li>Two medium-sized classes are clearly weaker than the rest, at 86.7% and 88.2%.</li><li>Most errors are between a weed and the background class. In a field, that is the error that matters.</li></ul></aside><h2 id="credit">Credit</h2><p>Teammates built the YOLOv11 and ResNet50 models and did most of the explainability work. The Vision Transformer and its training are mine.</p></article>
+  <aside class="aside">
+    <div class="glance glass"><p class="label">At a glance</p><dl><div class="r"><dt>Role</dt><dd>Team lead, built the Vision Transformer</dd></div><div class="r"><dt>Team</dt><dd>Six people</dd></div><div class="r"><dt>When</dt><dd>Nov 2025</dd></div><div class="r"><dt>Model</dt><dd>ViT-Base, 25% of parameters trained</dd></div><div class="r"><dt>Data</dt><dd>DeepWeeds and Weed25, 33 species</dd></div><div class="r"><dt>Test set</dt><dd>3,122 images</dd></div></dl></div>
+    <nav class="toc glass" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#problem">The problem</a></li><li><a href="#built">What I built</a></li><li><a href="#results">Results</a></li><li><a href="#limits">Limits</a></li><li><a href="#credit">Credit</a></li></ol></nav>
+  </aside>
+</div>
+<nav class="pager" aria-label="More projects">
+  <a class="glass" href="../../work/llm-repeated-evidence/"><span class="label">← Previous project</span><span class="t">How LLM agents weigh repeated evidence</span></a>
+  <a class="glass next" href="../../work/breast-cancer-progression/"><span class="label">Next project →</span><span class="t">Breast cancer progression modelling</span></a>
+</nav>
+<p style="margin-top:20px"><a class="textlink" href="../../work/">All work <span class="arr" aria-hidden="true">→</span></a></p>
+</div>
+</main>
+<footer class="foot wrap">
+  <section class="contact glass" aria-labelledby="contact-h">
+    <div><h2 id="contact-h">Get in touch</h2><p>I am looking for Data Scientist, AI Engineer and ML Engineer roles.</p></div>
+    <div class="actions">
+      
+      <a class="btn primary" href="../../files/Ong-Jia-Xi-CV.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>CV (PDF)</a>
+      <a class="btn" href="https://github.com/JasonOng0109" rel="me noopener">GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/" rel="me noopener">LinkedIn</a>
+    </div>
+  </section>
+  <small>Ong Jia Xi (Jason)<br>This site uses no trackers and no cookies. It only remembers your colour mode, in your own browser.</small>
+</footer>
+<nav class="tabbar glass-live" aria-label="Sections">
+  <a href="../../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="../../about/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.2-3.6 4.3-5 8-5s6.8 1.4 8 5"/></svg>About</a>
+  <a href="../../work/" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Work</a>
+  <a href="../../internship/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Internship</a>
+</nav>
+<script src="../../js/site.js" defer></script>
+
+</body>
+</html>
