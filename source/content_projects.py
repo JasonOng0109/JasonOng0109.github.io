@@ -253,7 +253,7 @@ xai_body = "".join([
 
 PROJECTS = [
     dict(slug="fraud-detection", kind="team", title="Real-time payment fraud detection",
-         meta="Team lead, team of six · Nov 2026", tags=["Team lead, team of six", "Nov 2026", "Course grade A+"],
+         meta="Team lead, team of six | Nov 2026", tags=["Team lead, team of six", "Nov 2026", "Course grade A+"],
          lead="A system of six models that decides, before a card payment is authorised, to forward it, to ask for a second check, or to block it. I led the team and owned one model: the risk scorer for cards with almost no history.",
          desc="A LightGBM risk scorer for cards with zero to three past transactions, inside a six-model fraud system. What I built, the results and the limits.",
          metric="400 of 2,061", cap="validation frauds caught, up from 81, at about 82% precision. My model: the risk scorer for cards with zero to three past transactions.",
@@ -264,7 +264,7 @@ PROJECTS = [
          kpis=[("0.436 to 0.630", "PR-AUC of my scorer, version 1 to version 2"), ("400 of 2,061", "validation frauds caught by the system, up from 81"), ("9.4 ms", "99th percentile for one call to my model")],
          demo="fraud", body=fraud_body),
     dict(slug="llm-repeated-evidence", kind="team", title="How LLM agents weigh repeated evidence",
-         meta="Team lead, team of five · Nov 2026", tags=["Team lead, team of five", "Nov 2026", "Public code"],
+         meta="Team lead, team of five | Nov 2026", tags=["Team lead, team of five", "Nov 2026", "Public code"],
          lead="In a multi-agent system, one source can reach the orchestrator as several reports. We tested if three LLMs count the reports or count the evidence.",
          desc="20,280 controlled trials on Claude Opus, Claude Sonnet and GPT-5.4: when two agents repeat a weak source, the models follow it. Naming the primary source fixes it.",
          metric="Over 94%", cap="of 480 trials followed a weak source after two agents repeated it. 20,280 trials on three models.",
@@ -275,7 +275,7 @@ PROJECTS = [
          kpis=[("20,280", "controlled trials on three models"), ("Over 94%", "of 480 trials per model followed the repeated weak source"), ("480 of 480", "right, for every model, when the primary source was named")],
          demo=None, body=llm_body),
     dict(slug="weed-classification", kind="team", title="Weed image classification",
-         meta="Team lead, team of six · Nov 2025", tags=["Team lead, team of six", "Nov 2025", "Computer vision"],
+         meta="Team lead, team of six | Nov 2025", tags=["Team lead, team of six", "Nov 2025", "Computer vision"],
          lead="A course project on 33 weed species from Australia and China. I led the team of six and built the Vision Transformer, which was the best of our three models.",
          desc="A fine-tuned ViT-Base on 33 weed species from two countries: 97.2% accuracy on 3,122 test images, with a 62 to 1 class imbalance.",
          metric="97.2%", cap="accuracy on 3,122 test images of 33 species. My model: the Vision Transformer.",
@@ -286,7 +286,7 @@ PROJECTS = [
          kpis=[("97.2%", "accuracy on 3,122 test images"), ("0.98", "macro F1 across 34 classes"), ("62 to 1", "largest class against smallest class")],
          demo=None, body=weed_body),
     dict(slug="breast-cancer-progression", kind="individual", title="Breast cancer progression modelling",
-         meta="Individual · Kaggle · Dec 2026", tags=["Individual", "Kaggle", "Dec 2026"],
+         meta="Individual | Kaggle | Dec 2026", tags=["Individual", "Kaggle", "Dec 2026"],
          lead="Does a progression model from routine care still work on a different type of patient? I tested this with survival models on 1,146 patients.",
          desc="Cox survival models on 1,146 patients: concordance 0.62, a measured loss of 0.015 on a different type of patient, and what I cannot claim.",
          metric="0.62", cap="concordance on 1,146 patients, where 0.50 is chance. Cox models and gradient-boosted trees.",
@@ -298,7 +298,7 @@ PROJECTS = [
                ("88%", "of the highest-risk group passed a personal safe limit, against 79% with one limit")],
          demo=None, body=bc_body),
     dict(slug="chest-xray-attribution", kind="individual", title="Unified attribution for chest X-rays",
-         meta="Individual · HKUST (Guangzhou) · Jul 2025", tags=["Individual", "HKUST (Guangzhou) summer course", "Jul 2025"],
+         meta="Individual | HKUST (Guangzhou) | Jul 2025", tags=["Individual", "HKUST (Guangzhou) summer course", "Jul 2025"],
          lead="Different explanation methods give different heat maps for the same X-ray. I tested if fusing the maps makes them agree more.",
          desc="Four explanation methods on five models, 20 heat maps for each of 2,000 chest X-rays, and a variance-weighted fusion rule that raised agreement by 0.17.",
          metric="+0.17", cap="agreement between heat maps, from an average of 0.51. 4 explanation methods on 5 models.",
@@ -312,10 +312,10 @@ PROJECTS = [
 
 # Other public work. Kept short on purpose: no result is claimed for work that is not finished.
 MORE = [
-    dict(kind="progress", title="VQ-VAE latent nudging", meta="Individual · in progress",
+    dict(kind="progress", title="VQ-VAE latent nudging", meta="Individual | in progress",
          text="Can a small change in a model's latent space explain why an image gets its label? This project is not finished, so I claim no result yet.",
          url="https://github.com/JasonOng0109/vq-vae", cta="Repository on GitHub"),
-    dict(kind="teaching", title="Direct Preference Optimisation notebook", meta="Workshop material · 2026",
+    dict(kind="teaching", title="Direct Preference Optimisation notebook", meta="Workshop material | 2026",
          text="The notebook and data for a workshop I taught on Direct Preference Optimisation, a way to fine-tune a language model from pairs of preferred and rejected answers.",
          url="https://github.com/JasonOng0109/dpo-public", cta="Repository on GitHub"),
 ]

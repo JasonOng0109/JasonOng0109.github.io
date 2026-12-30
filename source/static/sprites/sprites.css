@@ -1,0 +1,64 @@
+/* Made by sprites.py. Use: <i class="px" data-a="wave"></i>. Set --s for the scale (whole numbers stay sharp). */
+.px{--s:2;display:inline-block;width:calc(40px*var(--s));height:calc(40px*var(--s));background-repeat:no-repeat;background-size:auto 100%;image-rendering:crisp-edges;image-rendering:pixelated;flex:none}
+.px.flip{transform:scaleX(-1)}
+.px[data-a="idle"]{background-image:url(idle.png);animation:px-idle 1.33s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="idle"]{background-image:url(idle-dark.png)}
+@keyframes px-idle{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="run"]{background-image:url(run.png);animation:px-run 0.5s steps(6) infinite}
+:root[data-theme="dark"] .px[data-a="run"]{background-image:url(run-dark.png)}
+@keyframes px-run{to{background-position-x:calc(-240px*var(--s))}}
+.px[data-a="search"]{background-image:url(search.png);animation:px-search 1.14s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="search"]{background-image:url(search-dark.png)}
+@keyframes px-search{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="jump"]{background-image:url(jump.png);animation:px-jump 0.8s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="jump"]{background-image:url(jump-dark.png)}
+@keyframes px-jump{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="wave"]{background-image:url(wave.png);animation:px-wave 1s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="wave"]{background-image:url(wave-dark.png)}
+@keyframes px-wave{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="type"]{background-image:url(type.png);animation:px-type 0.667s steps(6) infinite}
+:root[data-theme="dark"] .px[data-a="type"]{background-image:url(type-dark.png)}
+@keyframes px-type{to{background-position-x:calc(-240px*var(--s))}}
+.px[data-a="read"]{background-image:url(read.png);animation:px-read 1.2s steps(6) infinite}
+:root[data-theme="dark"] .px[data-a="read"]{background-image:url(read-dark.png)}
+@keyframes px-read{to{background-position-x:calc(-240px*var(--s))}}
+.px[data-a="mail"]{background-image:url(mail.png);animation:px-mail 0.889s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="mail"]{background-image:url(mail-dark.png)}
+@keyframes px-mail{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="point"]{background-image:url(point.png);animation:px-point 0.75s steps(6) infinite}
+:root[data-theme="dark"] .px[data-a="point"]{background-image:url(point-dark.png)}
+@keyframes px-point{to{background-position-x:calc(-240px*var(--s))}}
+.px[data-a="think"]{background-image:url(think.png);animation:px-think 1.6s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="think"]{background-image:url(think-dark.png)}
+@keyframes px-think{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="sleep"]{background-image:url(sleep.png);animation:px-sleep 2s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="sleep"]{background-image:url(sleep-dark.png)}
+@keyframes px-sleep{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="shades"]{background-image:url(shades.png);animation:px-shades 1s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="shades"]{background-image:url(shades-dark.png)}
+@keyframes px-shades{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="cheer"]{background-image:url(cheer.png);animation:px-cheer 0.8s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="cheer"]{background-image:url(cheer-dark.png)}
+@keyframes px-cheer{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="pulse"]{background-image:url(pulse.png);animation:px-pulse 1s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="pulse"]{background-image:url(pulse-dark.png)}
+@keyframes px-pulse{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="card"]{background-image:url(card.png);animation:px-card 1s steps(6) infinite}
+:root[data-theme="dark"] .px[data-a="card"]{background-image:url(card-dark.png)}
+@keyframes px-card{to{background-position-x:calc(-240px*var(--s))}}
+.px[data-a="coffee"]{background-image:url(coffee.png);animation:px-coffee 1.6s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="coffee"]{background-image:url(coffee-dark.png)}
+@keyframes px-coffee{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="hang"]{background-image:url(hang.png);animation:px-hang 1.33s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="hang"]{background-image:url(hang-dark.png)}
+@keyframes px-hang{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="peek"]{background-image:url(peek.png);animation:px-peek 1.6s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="peek"]{background-image:url(peek-dark.png)}
+@keyframes px-peek{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="hang-shades"]{background-image:url(hang-shades.png);animation:px-hang-shades 1s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="hang-shades"]{background-image:url(hang-shades-dark.png)}
+@keyframes px-hang-shades{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="hang-sleep"]{background-image:url(hang-sleep.png);animation:px-hang-sleep 2s steps(8) infinite}
+:root[data-theme="dark"] .px[data-a="hang-sleep"]{background-image:url(hang-sleep-dark.png)}
+@keyframes px-hang-sleep{to{background-position-x:calc(-320px*var(--s))}}
+@media (prefers-reduced-motion:reduce){.px{animation:none!important}}

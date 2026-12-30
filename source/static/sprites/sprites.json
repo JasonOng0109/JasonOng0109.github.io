@@ -1,0 +1,142 @@
+{
+ "idle": {
+  "frames": 8,
+  "fps": 6,
+  "seconds": 1.333,
+  "size": 40,
+  "use": "standing still"
+ },
+ "run": {
+  "frames": 6,
+  "fps": 12,
+  "seconds": 0.5,
+  "size": 40,
+  "use": "travel to a button; flip it to run left"
+ },
+ "search": {
+  "frames": 8,
+  "fps": 7,
+  "seconds": 1.143,
+  "size": 40,
+  "use": "See my work"
+ },
+ "jump": {
+  "frames": 8,
+  "fps": 10,
+  "seconds": 0.8,
+  "size": 40,
+  "use": "downloads"
+ },
+ "wave": {
+  "frames": 8,
+  "fps": 8,
+  "seconds": 1.0,
+  "size": 40,
+  "use": "hello"
+ },
+ "type": {
+  "frames": 6,
+  "fps": 9,
+  "seconds": 0.667,
+  "size": 40,
+  "use": "GitHub and code"
+ },
+ "read": {
+  "frames": 6,
+  "fps": 5,
+  "seconds": 1.2,
+  "size": 40,
+  "use": "notes and articles"
+ },
+ "mail": {
+  "frames": 8,
+  "fps": 9,
+  "seconds": 0.889,
+  "size": 40,
+  "use": "email"
+ },
+ "point": {
+  "frames": 6,
+  "fps": 8,
+  "seconds": 0.75,
+  "size": 40,
+  "use": "next and previous; flip it to point left"
+ },
+ "think": {
+  "frames": 8,
+  "fps": 5,
+  "seconds": 1.6,
+  "size": 40,
+  "use": "page not found, open questions"
+ },
+ "sleep": {
+  "frames": 8,
+  "fps": 4,
+  "seconds": 2.0,
+  "size": 40,
+  "use": "dark mode"
+ },
+ "shades": {
+  "frames": 8,
+  "fps": 8,
+  "seconds": 1.0,
+  "size": 40,
+  "use": "light mode"
+ },
+ "cheer": {
+  "frames": 8,
+  "fps": 10,
+  "seconds": 0.8,
+  "size": 40,
+  "use": "a good result"
+ },
+ "pulse": {
+  "frames": 8,
+  "fps": 8,
+  "seconds": 1.0,
+  "size": 40,
+  "use": "heart-rate work"
+ },
+ "card": {
+  "frames": 6,
+  "fps": 6,
+  "seconds": 1.0,
+  "size": 40,
+  "use": "LinkedIn and contact"
+ },
+ "coffee": {
+  "frames": 8,
+  "fps": 5,
+  "seconds": 1.6,
+  "size": 40,
+  "use": "about me"
+ },
+ "hang": {
+  "frames": 8,
+  "fps": 6,
+  "seconds": 1.333,
+  "size": 40,
+  "use": "hangs under the navigation bar"
+ },
+ "peek": {
+  "frames": 8,
+  "fps": 5,
+  "seconds": 1.6,
+  "size": 40,
+  "use": "looks over the top edge of a card when there is little room"
+ },
+ "hang-shades": {
+  "frames": 8,
+  "fps": 8,
+  "seconds": 1.0,
+  "size": 40,
+  "use": "navigation bar, light mode"
+ },
+ "hang-sleep": {
+  "frames": 8,
+  "fps": 4,
+  "seconds": 2.0,
+  "size": 40,
+  "use": "navigation bar, dark mode"
+ }
+}

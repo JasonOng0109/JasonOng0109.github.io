@@ -10,6 +10,7 @@ The files at the top level of this repository are the built site, served by GitH
 cd source
 pip install jinja2 numpy scipy           # once
 SITE_EMAIL="your address" python3 cv.py   # builds the one-page CV (needs Google Chrome)
+python3 sprites.py                         # draws the pixel character: sprites/ and the tab icons
 SITE_EMAIL="your address" python3 build.py
 cp -r out/. ..                            # the built site goes to the repository root
 ```

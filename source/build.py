@@ -25,7 +25,7 @@ ICON = dict(
     down='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
 )
 ARR = '<span class="arr" aria-hidden="true">→</span>'
-MAIL = '{% if site.email %}<a class="btn primary" href="mailto:{{ site.email }}">Email me</a>{% endif %}'
+MAIL = '{% if site.email %}<a class="btn primary" data-actor="mail" href="mailto:{{ site.email }}">Email me</a>{% endif %}'
 
 BASE = """<!doctype html>
 <html lang="en" class="no-js">
@@ -36,26 +36,29 @@ BASE = """<!doctype html>
 <meta name="description" content="{{ desc }}">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="{{ site.url }}/{{ path }}">
-<meta property="og:type" content="website"><meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ desc }}">
+<meta property="og:type" content="website"><meta property="og:title" content="{{ og_title or title }}"><meta property="og:description" content="{{ desc }}">
 <meta property="og:url" content="{{ site.url }}/{{ path }}"><meta property="og:image" content="{{ site.url }}/img/og.png"><meta name="twitter:card" content="summary_large_image">
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 <link rel="preload" href="{{ rel }}fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ rel }}fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ rel }}css/site.css">
-<link rel="icon" href="{{ rel }}img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{ rel }}sprites/sprites.css">
+<link rel="icon" href="{{ rel }}img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="{{ rel }}img/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="{{ rel }}img/apple-touch-icon.png">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {% if progress %}<div class="progress" aria-hidden="true"></div>{% endif %}
 <header class="topbar">
   <nav class="nav glass-live" aria-label="Main">
-    <a class="brand" href="{{ rel }}"{% if nav == 'home' %} aria-current="page"{% endif %}>Jason Ong</a>
+    <a class="brand" data-actor="hang" data-actor-from="under" href="{{ rel }}"{% if nav == 'home' %} aria-current="page"{% endif %}>Jason Ong</a>
     <ul class="nav-links">
-      <li><a href="{{ rel }}about/"{% if nav == 'about' %} aria-current="{{ 'page' if path == 'about/' else 'true' }}"{% endif %}>About</a></li>
-      <li><a href="{{ rel }}work/"{% if nav == 'work' %} aria-current="{{ 'page' if path == 'work/' else 'true' }}"{% endif %}>Work</a></li>
-      <li><a href="{{ rel }}internship/"{% if nav == 'internship' %} aria-current="{{ 'page' if path == 'internship/' else 'true' }}"{% endif %}>Internship</a></li>
+      <li><a data-actor="hang" data-actor-from="under" href="{{ rel }}about/"{% if nav == 'about' %} aria-current="{{ 'page' if path == 'about/' else 'true' }}"{% endif %}>About</a></li>
+      <li><a data-actor="hang" data-actor-from="under" href="{{ rel }}work/"{% if nav == 'work' %} aria-current="{{ 'page' if path == 'work/' else 'true' }}"{% endif %}>Work</a></li>
+      <li><a data-actor="hang" data-actor-from="under" href="{{ rel }}internship/"{% if nav == 'internship' %} aria-current="{{ 'page' if path == 'internship/' else 'true' }}"{% endif %}>Internship</a></li>
     </ul>
-    <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch colour mode">{{ icon.sun }}{{ icon.moon }}<span class="t">Light</span></button>
+    <button class="theme-btn" type="button" data-actor="theme" data-actor-from="under" data-theme-toggle aria-pressed="false" aria-label="Switch colour mode">{{ icon.sun }}{{ icon.moon }}<span class="t">Light</span></button>
   </nav>
 </header>
 <main id="main">
@@ -66,12 +69,12 @@ BASE = """<!doctype html>
     <div><h2 id="contact-h">Get in touch</h2><p>I am looking for Data Scientist, AI Engineer and ML Engineer roles.</p></div>
     <div class="actions">
       """ + MAIL + """
-      <a class="btn{{ '' if site.email else ' primary' }}" href="{{ rel }}{{ site.cv }}" download>{{ icon.down }}CV (PDF)</a>
-      <a class="btn" href="{{ site.github }}" rel="me noopener">GitHub</a>
-      <a class="btn" href="{{ site.linkedin }}" rel="me noopener">LinkedIn</a>
+      <a class="btn{{ '' if site.email else ' primary' }}" href="{{ rel }}{{ site.cv }}" download data-actor="jump" data-actor-at="center">{{ icon.down }}CV (PDF)</a>
+      <a class="btn" data-actor="type" data-actor-at="center" href="{{ site.github }}" rel="me noopener">GitHub</a>
+      <a class="btn" data-actor="card" data-actor-from="right" href="{{ site.linkedin }}" rel="me noopener">LinkedIn</a>
     </div>
   </section>
-  <small>{{ site.name }}{% if site.email %} · {{ site.email }}{% endif %}<br>This site uses no trackers and no cookies. It only remembers your colour mode, in your own browser.</small>
+  <small>{{ site.name }}{% if site.email %} | {{ site.email }}{% endif %}<br>This site uses no trackers and no cookies. It only remembers your colour mode, in your own browser.</small>
 </footer>
 <nav class="tabbar glass-live" aria-label="Sections">
   <a href="{{ rel }}"{% if nav == 'home' %} aria-current="page"{% endif %}>{{ icon.home }}Home</a>
@@ -80,6 +83,7 @@ BASE = """<!doctype html>
   <a href="{{ rel }}internship/"{% if nav == 'internship' %} aria-current="{{ 'page' if path == 'internship/' else 'true' }}"{% endif %}>{{ icon.intern }}Internship</a>
 </nav>
 <script src="{{ rel }}js/site.js" defer></script>
+<script src="{{ rel }}js/actors.js" defer></script>
 {% if demo %}<script src="{{ rel }}js/demos.js" defer></script>{% endif %}
 </body>
 </html>
@@ -88,7 +92,7 @@ BASE = """<!doctype html>
 PORTRAIT = """<picture><source type="image/webp" srcset="{{ rel }}img/jason-480.webp 480w, {{ rel }}img/jason-800.webp 800w" sizes="(max-width:760px) 320px, 400px">
 <img src="{{ rel }}img/jason-800.jpg" srcset="{{ rel }}img/jason-480.jpg 480w, {{ rel }}img/jason-800.jpg 800w" sizes="(max-width:760px) 320px, 400px" width="800" height="1000" alt="Jason Ong, smiling, in front of red maple trees in a Japanese garden" {{ loading }}></picture>"""
 
-CARD = """<a class="card glass reveal{{ ' big' if big else '' }}" href="{{ rel }}work/{{ p.slug }}/" data-kind="{{ p.kind }}">
+CARD = """<a class="card glass reveal{{ ' big' if big else '' }}" href="{{ rel }}work/{{ p.slug }}/" data-kind="{{ p.kind }}" data-actor="{{ p.actor or 'search' }}" data-actor-at="right" data-actor-stage="self">
   <div class="media thumb">{{ p.thumb }}</div>
   <div class="body"><p class="label">{{ p.meta }}</p><{{ h }}>{{ p.title }}</{{ h }}><p class="metric">{{ p.metric }}</p><p class="cap">{{ p.cap }}</p></div>
   <p class="limit"><span>{{ p.limit }}</span><span class="go">Read {{ arr }}</span></p>
@@ -102,10 +106,12 @@ ROLES = """<article class="glass pad stack role" id="ta"><p class="label">Jan 20
 HOME = """
 <div class="wrap">
 <section class="hero">
-  <p class="status glass">Graduating 2027 · open to Data Scientist, AI Engineer and ML Engineer roles</p>
-  <h1>I build machine learning systems from raw data to a running service.</h1>
-  <p class="lead">I am Jason, a final-year Data Science and Analytics student at NUS. My work so far: heart rate from face video, fraud scoring for cards with little history, and survival models for 1,146 patients. Each page says what worked and what did not.</p>
-  <div class="actions"><a class="btn primary" href="work/">See my work {{ arr }}</a><a class="btn" href="{{ site.cv }}" download>{{ icon.down }}Download CV</a></div>
+  <p class="status live glass" data-actor="wave" data-actor-auto data-actor-delay="350">
+    <span class="sr">Live. Your next Data Scientist, AI Engineer or ML Engineer.</span>
+    <span class="state" aria-hidden="true"><span class="boot">Deploying jason.ong …</span><span class="on"><b>Live</b><span>your next</span><span class="rot"><b>Data Scientist</b><b>AI Engineer</b><b>ML Engineer</b></span></span></span>
+  </p>
+  <h1 class="golive">{{ headline }}</h1>
+  <div class="actions"><a class="btn primary" data-actor="search" data-actor-at="before" href="work/">See my work {{ arr }}</a><a class="btn" data-actor="jump" data-actor-from="right" data-actor-at="after" href="{{ site.cv }}" download>{{ icon.down }}Download CV</a></div>
 </section>
 
 <section class="section" aria-labelledby="about-h">
@@ -116,22 +122,22 @@ HOME = """
       <p>I am Jason (Ong Jia Xi). I study Data Science and Analytics at the National University of Singapore, and I graduate in 2027.</p>
       <p>I like to build the whole system myself: get the data, train the model, put it in front of users, then find where it fails. I did this alone for six months at Danone, and in teams for my course projects.</p>
       <p>I also teach. I am a teaching assistant for two AI courses, and I direct the workshops of the NUS Statistics and Data Science Society.</p>
-      <p class="facts">GPA 4.91 / 5.0 · Dean's List four times · Honour List of Student Tutors 2025/26</p>
-      <a class="textlink" href="about/">More about me {{ arr }}</a>
+      <p class="facts">GPA 4.91 / 5.0 | Dean's List four times | Honour List of Student Tutors 2025/26</p>
+      <a class="textlink" data-actor="coffee" href="about/">More about me {{ arr }}</a>
     </div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="work-h">
-  <div class="section-head"><div><h2 id="work-h">Selected work</h2><p>Five projects. Each card gives one result and one limit.</p></div><a class="btn" href="work/">See all work {{ arr }}</a></div>
+  <div class="section-head"><div><h2 id="work-h">Selected work</h2><p>Five projects. Each card gives one result and one limit.</p></div><a class="btn" data-actor="point" data-actor-from="left" data-actor-at="center" href="work/">See all work {{ arr }}</a></div>
   <div class="grid bento">{{ cards }}</div>
 </section>
 
 <section class="section" aria-labelledby="intern-h">
-  <div class="section-head"><div><h2 id="intern-h">Internship</h2></div><a class="btn" href="internship/">Open the internship page {{ arr }}</a></div>
+  <div class="section-head"><div><h2 id="intern-h">Internship</h2></div><a class="btn" data-actor="pulse" data-actor-at="center" href="internship/">Open the internship page {{ arr }}</a></div>
   <div class="glass split reveal">
     <div class="stack">
-      <p class="label">Danone · Data Scientist Intern · Jan to Jun 2026</p>
+      <p class="label">Danone | Data Scientist Intern | Jan to Jun 2026</p>
       <h3 style="font-size:clamp(1.4rem,2.6vw,1.9rem)">Heart rate from a face video</h3>
       <p class="sub">I built a remote photoplethysmography (rPPG) system alone, from data sourcing to a real-time web app. PyTorch and OpenCV, three public datasets.</p>
       <ul class="chips" aria-label="Pipeline"><li class="chip">1 Face video</li><li class="chip">2 Skin region</li><li class="chip">3 Pulse wave</li><li class="chip">4 Heart rate</li></ul>
@@ -144,7 +150,7 @@ HOME = """
 </section>
 
 <section class="section" aria-labelledby="teach-h">
-  <div class="section-head"><div><h2 id="teach-h">Teaching and leadership</h2></div><a class="btn" href="about/#teaching">More on the About page {{ arr }}</a></div>
+  <div class="section-head"><div><h2 id="teach-h">Teaching and leadership</h2></div><a class="btn" data-actor="read" data-actor-at="center" href="about/#teaching">More on the About page {{ arr }}</a></div>
   <div class="grid cols2">{{ roles }}</div>
 </section>
 </div>
@@ -167,12 +173,12 @@ WORK = """
 </header>
 <div class="grid bento">
 {{ cards }}
-<a class="card glass reveal" href="{{ rel }}internship/" data-kind="internship">
-  <div class="body" style="padding-top:14px"><p class="label">Internship · Danone · Jan to Jun 2026</p><h2>Heart rate from a face video</h2>
+<a class="card glass reveal" href="{{ rel }}internship/" data-kind="internship" data-actor="pulse" data-actor-at="right" data-actor-stage="self">
+  <div class="body" style="padding-top:14px"><p class="label">Internship | Danone | Jan to Jun 2026</p><h2>Heart rate from a face video</h2>
   <p class="cap">A remote photoplethysmography (rPPG) system that I built alone, from data sourcing to a real-time web app. The page has a simulated demo and four notes on the ideas behind it.</p></div>
   <p class="limit"><span>The work belongs to Danone, so the page shows public ideas only.</span><span class="go">Open {{ arr }}</span></p>
 </a>
-{% for m in more %}<a class="card glass reveal half" href="{{ m.url }}" rel="noopener" data-kind="other {{ m.kind }}">
+{% for m in more %}<a class="card glass reveal half" href="{{ m.url }}" rel="noopener" data-kind="other {{ m.kind }}" data-actor="type" data-actor-at="right" data-actor-stage="self">
   <div class="body" style="padding-top:14px"><p class="label">{{ m.meta }}</p><h2>{{ m.title }}</h2><p class="cap">{{ m.text }}</p></div>
   <p class="limit"><span></span><span class="go">{{ m.cta }} {{ arr }}</span></p>
 </a>{% endfor %}
@@ -190,7 +196,7 @@ PROJECT = """
 </header>
 {% if p.demo == 'fraud' %}
 <section class="demo glass" data-demo="fraud" aria-labelledby="demo-h">
-  <div class="bar2"><p class="label" id="demo-h">Simulated demo · synthetic payments, drawn at the real rates of the validation slice</p><button class="btn" type="button" data-play aria-pressed="true">Pause</button></div>
+  <div class="bar2"><p class="label" id="demo-h">Simulated demo: synthetic payments, drawn at the real rates of the validation slice</p><button class="btn" type="button" data-play aria-pressed="true">Pause</button></div>
   <canvas width="960" height="400" role="img" aria-label="Animation: dots for payments move from the left to a history check. About 46% go to the cold-start risk scorer and the rest to card profile deviation. A few dots grow larger when the system steps them up or blocks them."></canvas>
   <div class="readouts"><span>Payments <b data-n>0</b></span><span>Sent to my scorer <b data-cold>0%</b></span><span>Stepped up or blocked <b data-acted>0</b></span></div>
 </section>
@@ -206,8 +212,8 @@ PROJECT = """
   </aside>
 </div>
 <nav class="pager" aria-label="More projects">
-  <a class="glass" href="{{ rel }}work/{{ prev.slug }}/"><span class="label">← Previous project</span><span class="t">{{ prev.title }}</span></a>
-  <a class="glass next" href="{{ rel }}work/{{ next.slug }}/"><span class="label">Next project →</span><span class="t">{{ next.title }}</span></a>
+  <a class="glass" data-actor="point" data-actor-from="right" data-actor-face="left" data-actor-stage="self" href="{{ rel }}work/{{ prev.slug }}/"><span class="label">← Previous project</span><span class="t">{{ prev.title }}</span></a>
+  <a class="glass next" data-actor="point" data-actor-from="left" data-actor-at="right" data-actor-stage="self" href="{{ rel }}work/{{ next.slug }}/"><span class="label">Next project →</span><span class="t">{{ next.title }}</span></a>
 </nav>
 <p style="margin-top:20px"><a class="textlink" href="{{ rel }}work/">All work {{ arr }}</a></p>
 </div>
@@ -222,7 +228,7 @@ INTERN = """
   <p class="lead">I built a remote photoplethysmography (rPPG) system alone, from data sourcing to a real-time web app. It estimates heart rate from face video.</p>
 </header>
 <section class="demo glass" data-demo="rppg" aria-labelledby="demo-h">
-  <div class="bar2"><p class="label" id="demo-h">Simulated demo · synthetic signal, not a recording of the real app</p><button class="btn" type="button" data-play aria-pressed="true">Pause</button></div>
+  <div class="bar2"><p class="label" id="demo-h">Simulated demo: synthetic signal, not a recording of the real app</p><button class="btn" type="button" data-play aria-pressed="true">Pause</button></div>
   <canvas width="960" height="400" role="img" aria-label="Animation: an outline of a head with a marked skin region, and a pulse wave that scrolls from right to left. A dot marks each beat."></canvas>
   <div class="readouts"><span>Heart rate <b data-hr>72</b> beats per minute</span><span>Time between beats <b data-ibi>830</b> ms</span></div>
 </section>
@@ -249,7 +255,7 @@ INTERN = """
 <section class="section" aria-labelledby="notes-h">
   <div class="section-head"><div><h2 id="notes-h">Notes on the ideas behind it</h2><p>Each note explains one idea that an rPPG system depends on, with a small simulation.</p></div></div>
   <div class="grid cols2">
-  {% for a in articles %}<a class="card glass reveal" href="{{ a.slug }}/"><div class="body" style="padding-top:14px"><p class="label acc">Note 0{{ loop.index }}</p><h3>{{ a.title }}</h3><p class="cap">{{ a.summary }}</p></div>
+  {% for a in articles %}<a class="card glass reveal" data-actor="read" data-actor-at="right" data-actor-stage="self" href="{{ a.slug }}/"><div class="body" style="padding-top:14px"><p class="label acc">Note 0{{ loop.index }}</p><h3>{{ a.title }}</h3><p class="cap">{{ a.summary }}</p></div>
   <p class="limit"><span></span><span class="go">Read the note {{ arr }}</span></p></a>{% endfor %}
   </div>
 </section>
@@ -268,8 +274,8 @@ ARTICLE = """
     </header>
     {{ body }}
     <nav class="pager" aria-label="More notes">
-      {% if prev %}<a class="glass" href="{{ rel }}internship/{{ prev.slug }}/"><span class="label">← Previous note</span><span class="t">{{ prev.title }}</span></a>{% else %}<a class="glass" href="{{ rel }}internship/"><span class="label">← Back</span><span class="t">Internship</span></a>{% endif %}
-      {% if next %}<a class="glass next" href="{{ rel }}internship/{{ next.slug }}/"><span class="label">Next note →</span><span class="t">{{ next.title }}</span></a>{% else %}<a class="glass next" href="{{ rel }}work/"><span class="label">Next →</span><span class="t">All work</span></a>{% endif %}
+      {% if prev %}<a class="glass" data-actor="point" data-actor-from="right" data-actor-face="left" data-actor-stage="self" href="{{ rel }}internship/{{ prev.slug }}/"><span class="label">← Previous note</span><span class="t">{{ prev.title }}</span></a>{% else %}<a class="glass" data-actor="point" data-actor-from="right" data-actor-face="left" data-actor-stage="self" href="{{ rel }}internship/"><span class="label">← Back</span><span class="t">Internship</span></a>{% endif %}
+      {% if next %}<a class="glass next" data-actor="point" data-actor-from="left" data-actor-at="right" data-actor-stage="self" href="{{ rel }}internship/{{ next.slug }}/"><span class="label">Next note →</span><span class="t">{{ next.title }}</span></a>{% else %}<a class="glass next" data-actor="point" data-actor-from="left" data-actor-at="right" data-actor-stage="self" href="{{ rel }}work/"><span class="label">Next →</span><span class="t">All work</span></a>{% endif %}
     </nav>
   </article>
   <aside class="aside"><nav class="toc glass" aria-label="On this page"><p class="label">On this page</p><ol>{% for id, t in toc %}<li><a href="#{{ id }}">{{ t }}</a></li>{% endfor %}</ol></nav></aside>
@@ -290,13 +296,13 @@ ABOUT = """
     <p>I like to build the whole system myself: get the data, train the model, put it in front of users, then find where it fails. I did this alone for six months at Danone, where I built a system that reads heart rate from face video. I did it in teams for my course projects, three of which I led.</p>
     <p>I also teach. I am a teaching assistant for two AI courses at NUS, and I direct the workshops of the NUS Statistics and Data Science Society.</p>
     <p>I am looking for Data Scientist, AI Engineer and ML Engineer roles. I like work where the result reaches people, which is why health interests me most.</p>
-    <div class="actions">""" + MAIL + """<a class="btn{{ '' if site.email else ' primary' }}" href="{{ rel }}{{ site.cv }}" download>{{ icon.down }}CV (PDF)</a><a class="btn" href="{{ site.github }}" rel="me noopener">GitHub</a></div>
+    <div class="actions">""" + MAIL + """<a class="btn{{ '' if site.email else ' primary' }}" href="{{ rel }}{{ site.cv }}" download data-actor="jump" data-actor-at="center">{{ icon.down }}CV (PDF)</a><a class="btn" data-actor="type" data-actor-at="center" href="{{ site.github }}" rel="me noopener">GitHub</a></div>
   </div>
 </section>
 <section class="section" aria-labelledby="edu-h">
   <div class="section-head"><div><h2 id="edu-h">Education</h2></div></div>
   <div class="grid cols2">
-    <article class="glass pad stack role"><p class="label">Aug 2023 to Jul 2027</p><h3>BSc (Hons) Data Science and Analytics</h3><p class="org">National University of Singapore · minor in Computer Science</p>
+    <article class="glass pad stack role"><p class="label">Aug 2023 to Jul 2027</p><h3>BSc (Hons) Data Science and Analytics</h3><p class="org">National University of Singapore | minor in Computer Science</p>
     <p>GPA 4.91 / 5.0, and on the Dean's List four times. Top student of 57 in Data Management (SQL and NoSQL), and among the top students of 214 in Machine Learning.</p></article>
     <article class="glass pad stack role"><p class="label">Jun to Jul 2025</p><h3>Deep Learning, summer course</h3><p class="org">Hong Kong University of Science and Technology (Guangzhou)</p>
     <p>An individual project on explainable AI for chest X-rays. I also implemented CNN and Transformer models from scratch. <a class="textlink" href="{{ rel }}work/chest-xray-attribution/">See the project {{ arr }}</a></p></article>
@@ -321,7 +327,7 @@ ABOUT = """
 """
 
 NOTFOUND = """
-<div class="wrap"><section class="hero"><p class="status glass">Error 404</p><h1>This page does not exist.</h1><p class="lead">The link may be old. These pages do exist:</p>
+<div class="wrap"><section class="hero"><i class="px notfound-px" data-a="think" aria-hidden="true"></i><p class="status glass">Error 404</p><h1>This page does not exist.</h1><p class="lead">The link may be old. These pages do exist:</p>
 <div class="actions"><a class="btn primary" href="/">Home</a><a class="btn" href="/work/">All work</a><a class="btn" href="/internship/">Internship</a><a class="btn" href="/about/">About</a></div></section></div>
 """
 
@@ -333,15 +339,35 @@ SKILLS = [("Programming", ["Python", "SQL", "R", "Java", "C", "JavaScript", "MAT
 
 env = Environment(loader=BaseLoader(), autoescape=False)
 
+HOME_TITLE = "You found me ₍₍⚞(˶&gt;ᗜ&lt;˶)⚟⁾⁾"                      # browser tab only; link previews keep the plain title
+HEADLINE = "I build [ML systems] that make an impact."              # words in [ ] get the flowing colour
+ACTORS = {"fraud-detection": "search", "llm-repeated-evidence": "think", "weed-classification": "cheer",
+          "breast-cancer-progression": "read", "chest-xray-attribution": "search"}   # what pixel Jason does on each card
+
+
+def headline(text):
+    """Wrap each word so the words can come in one after another."""
+    out, flow, i = [], False, 0
+    for word in text.split():
+        if word.startswith("["):
+            flow, word = True, word[1:]
+        end = word.endswith("]") or "]" in word
+        word = word.replace("]", "")
+        out.append(f'<span class="w{" flow" if flow else ""}" style="--i:{i}">{word}</span>')
+        i += 1
+        if end:
+            flow = False
+    return " ".join(out)
+
 
 def toc_of(html):
     return re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', html)
 
 
-def page(path, title, desc, nav, tpl, rel="", progress=False, demo=False, **ctx):
+def page(path, title, desc, nav, tpl, rel="", progress=False, demo=False, og_title=None, **ctx):
     common = dict(site=SITE, rel=rel, icon=ICON, arr=ARR, path=path)
     body = env.from_string(tpl).render(**common, **ctx)
-    html = env.from_string(BASE).render(**common, title=title, desc=desc, nav=nav, body=body, progress=progress, demo=demo)
+    html = env.from_string(BASE).render(**common, title=title, desc=desc, nav=nav, body=body, progress=progress, demo=demo, og_title=og_title)
     dest = OUT / path / "index.html" if not path.endswith(".html") else OUT / path
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(html, encoding="utf-8")
@@ -352,6 +378,9 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "static", OUT)
+    shutil.copy(OUT / "img" / "favicon.ico", OUT / "favicon.ico")
+    for p in PROJECTS:
+        p["actor"] = ACTORS.get(p["slug"], "search")
     (OUT / ".nojekyll").write_text("")
 
     def R(s, rel, **k):
@@ -359,30 +388,31 @@ def main():
     paths = []
 
     cards = "".join(R(CARD, "", p=p, big=(i == 0), h="h3") for i, p in enumerate(PROJECTS))
-    paths.append(page("", f"{SITE['short']} · Data science and machine learning portfolio",
+    paths.append(page("", HOME_TITLE,
                       "Portfolio of Ong Jia Xi (Jason), final-year Data Science and Analytics student at NUS: five projects, an rPPG internship, and what each one can and cannot claim.",
-                      "home", HOME, portrait=R(PORTRAIT, "", loading='fetchpriority="high"'), cards=cards, articles=ARTICLES, roles=ROLES))
+                      "home", HOME, portrait=R(PORTRAIT, "", loading='fetchpriority="high"'), cards=cards, articles=ARTICLES, roles=ROLES,
+                      headline=headline(HEADLINE), og_title=f"{SITE['short']} | Data science and machine learning portfolio"))
 
     cards = "".join(R(CARD, "../", p=p, big=False, h="h2") for p in PROJECTS)
-    paths.append(page("work/", f"All work · {SITE['short']}", "All projects by Jason Ong: fraud detection, LLM evaluation, image classification, survival modelling, explainable AI, and more.",
+    paths.append(page("work/", f"Things I built | {SITE['short']}", "All projects by Jason Ong: fraud detection, LLM evaluation, image classification, survival modelling, explainable AI, and more.",
                       "work", WORK, rel="../", cards=cards, more=MORE, total=len(PROJECTS) + 1 + len(MORE)))
 
     for i, p in enumerate(PROJECTS):
         body = env.from_string(p["body"]).render(rel="../../")
-        paths.append(page(f"work/{p['slug']}/", f"{p['title']} · {SITE['short']}", p["desc"], "work", PROJECT, rel="../../", progress=True, demo=bool(p["demo"]),
+        paths.append(page(f"work/{p['slug']}/", f"{p['title']} | {SITE['short']}", p["desc"], "work", PROJECT, rel="../../", progress=True, demo=bool(p["demo"]),
                           p=p, body=body, toc=toc_of(body), prev=PROJECTS[i - 1], next=PROJECTS[(i + 1) % len(PROJECTS)]))
 
-    paths.append(page("internship/", f"Internship: heart rate from a face video · {SITE['short']}",
+    paths.append(page("internship/", f"Heart rate from a face video | {SITE['short']}",
                       "Jason Ong's internship at Danone: a remote photoplethysmography (rPPG) system built alone, with a simulated demo and four notes on the ideas behind it.",
                       "internship", INTERN, rel="../", demo=True, articles=ARTICLES))
     for i, a in enumerate(ARTICLES):
-        paths.append(page(f"internship/{a['slug']}/", f"{a['title']} · {SITE['short']}", a["summary"], "internship", ARTICLE, rel="../../", progress=True,
+        paths.append(page(f"internship/{a['slug']}/", f"{a['title']} | {SITE['short']}", a["summary"], "internship", ARTICLE, rel="../../", progress=True,
                           a=a, body=a["body"], toc=toc_of(a["body"]), n=i + 1, count=len(ARTICLES),
                           prev=ARTICLES[i - 1] if i else None, next=ARTICLES[i + 1] if i + 1 < len(ARTICLES) else None))
 
-    paths.append(page("about/", f"About · {SITE['short']}", "About Ong Jia Xi (Jason): education, internship, teaching and skills.", "about", ABOUT, rel="../",
+    paths.append(page("about/", f"Nice to meet you | {SITE['short']}", "About Ong Jia Xi (Jason): education, internship, teaching and skills.", "about", ABOUT, rel="../",
                       portrait=R(PORTRAIT, "../", loading='fetchpriority="high"'), roles=ROLES, skills=SKILLS))
-    page("404.html", f"Page not found · {SITE['short']}", "This page does not exist on the portfolio site of Jason Ong. Go back to the home page.", "", NOTFOUND, rel="/")
+    page("404.html", f"You lost me (・_・;) | {SITE['short']}", "This page does not exist on the portfolio site of Jason Ong. Go back to the home page.", "", NOTFOUND, rel="/")
 
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                      "".join(f"  <url><loc>{SITE['url']}/{p}</loc></url>\n" for p in paths) + "</urlset>\n")
