@@ -185,7 +185,7 @@ HOME = """
 
 <section class="section" aria-labelledby="skills-h">
   <div class="section-head"><div><h2 id="skills-h">Skills</h2></div></div>
-  <ul class="stack-wall reveal" aria-label="Languages, libraries and tools I work with">{% for name, src, w, h in stack %}<li data-n="{{ name }}"><img src="{{ src }}" alt="{{ name }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async"></li>{% endfor %}</ul>
+  <ul class="stack-wall reveal" aria-label="Languages, libraries and tools I work with">{% for name, src, dark, w, h in stack %}<li class="glass" data-n="{{ name }}"><img{% if dark %} class="on-light"{% endif %} src="{{ src }}" alt="{{ name }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async">{% if dark %}<img class="on-dark" src="{{ dark }}" alt="{{ name }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async">{% endif %}</li>{% endfor %}</ul>
   <div class="grid cols2 skill-notes">
     <div class="glass pad reveal"><h3><i class="pxi sm" data-i="agent" aria-hidden="true"></i>LLMs and agents</h3><ul class="chips">{% for v in llm %}<li class="chip">{{ v }}</li>{% endfor %}</ul></div>
     <div class="glass pad reveal"><h3><i class="pxi sm" data-i="speak" aria-hidden="true"></i>I speak</h3><ul class="chips say-it">{% for own, lang, en, level in speak %}<li class="chip"{% if en %} title="{{ en }}"{% endif %}><span lang="{{ lang }}">{{ own }}</span>{% if en %}<span class="vh"> ({{ en }})</span>{% endif %}{% if level %}<small>{{ level }}</small>{% endif %}</li>{% endfor %}</ul></div>
@@ -413,7 +413,7 @@ STACK = [("Python", "python"), ("SQL (PostgreSQL)", "postgresql"), ("R", "r"), (
          ("Hadoop", "hadoop"), ("Docker", "docker"), ("Git", "git"), ("GitHub", "github"), ("Linux", "linux"), ("Claude Code", "claude"), ("Codex", "codex")]
 LLM_SKILLS = ["LLM APIs", "LLM evaluation", "MCP", "Agentic workflow design"]
 SPEAK = [("English", "en", None, None), ("中文", "zh-Hans", "Chinese", None), ("Bahasa Melayu", "ms", "Malay", None), ("广东话", "zh-Hans", "Cantonese", None),
-         ("福建话", "zh-Hans", "Hokkien", None), ("にほんご", "ja", "Japanese", "elementary")]   # each language in its own writing
+         ("福建话", "zh-Hans", "Hokkien", None), ("日本語", "ja", "Japanese", "elementary")]   # each language in its own writing
 
 env = Environment(loader=BaseLoader(), autoescape=False)
 
@@ -446,7 +446,8 @@ def stack():
     out = []
     for name, key in STACK:
         f = next(ROOT / "static" / "img" / "logos" / "skills" / f"{key}.{ext}" for ext in ("svg", "webp", "png") if (ROOT / "static" / "img" / "logos" / "skills" / f"{key}.{ext}").exists())
-        out.append((name, f"img/logos/skills/{f.name}", *image_size(f)))
+        d = f.with_name(f"{f.stem}-dark{f.suffix}")   # copy with light lettering for the dark theme, where his file has dark lettering
+        out.append((name, f"img/logos/skills/{f.name}", f"img/logos/skills/{d.name}" if d.exists() else "", *image_size(f)))
     return out
 
 
@@ -485,6 +486,7 @@ def album():
         w, h = Image.open(f).size
         out.append((f"img/album/{f.name}", w, h, ALBUM_ALT[i] if i < len(ALBUM_ALT) else f"Workshop photo {i + 1}",
                     (ALBUM_CAP[i] if i < len(ALBUM_CAP) else "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")))
+    out[0], out[1] = out[1], out[0]   # Jason: the photo of him helping an attendee opens the album
     return out
 
 
