@@ -521,7 +521,7 @@ dialog.short[open]{animation:msg-in .3s cubic-bezier(.2,.9,.3,1.1)}
 .stack-wall li{position:relative;display:grid;place-items:center;height:96px;border-radius:18px;background:#fff;
   box-shadow:0 10px 24px -18px rgba(16,24,32,.45),inset 0 0 0 1px rgba(16,24,32,.08);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .stack-wall img{display:block;width:auto;height:auto;max-width:72%;max-height:62px;object-fit:contain}
-.stack-wall li::after{content:attr(data-n);position:absolute;left:50%;bottom:-10px;transform:translate(-50%,6px);padding:3px 10px;border-radius:999px;background:var(--ink);color:var(--bg1);
+.stack-wall li::after{content:attr(data-n);content:attr(data-n) / "";position:absolute;left:50%;bottom:-10px;transform:translate(-50%,6px);padding:3px 10px;border-radius:999px;background:var(--ink);color:var(--bg1);
   font:600 .72rem/1.4 var(--body);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:3}
 @media (hover:hover){
   .stack-wall li:hover{transform:translateY(-4px);box-shadow:0 18px 30px -18px rgba(16,24,32,.55),inset 0 0 0 1px rgba(16,24,32,.08)}
