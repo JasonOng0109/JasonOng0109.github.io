@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 PORT=8766; BASE=f'http://localhost:{PORT}/'
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--directory',str(__import__('pathlib').Path(__file__).resolve().parents[1]/'out')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
 AXE=open(__import__('pathlib').Path(__file__).parent/'node_modules/axe-core/axe.min.js').read()
-PAGES=['','work/','work/fraud-detection/','work/llm-repeated-evidence/','work/weed-classification/','work/breast-cancer-progression/','work/chest-xray-attribution/','internship/','internship/what-a-camera-sees/','internship/timestamps-not-index/','internship/frame-rate-and-hrv/','internship/pooling-datasets/']
+PAGES=['','work/','work/fraud-detection/','work/llm-repeated-evidence/','work/weed-classification/','work/breast-cancer-progression/','work/chest-xray-attribution/','internship/','internship/what-a-camera-sees/','internship/timestamps-not-index/','internship/reading-a-spectrogram/','internship/frame-rate-and-hrv/','internship/heart-rate-right-hrv-wrong/','internship/pooling-datasets/']
 fails=[]
 def ok(cond,msg):
     print(('PASS ' if cond else 'FAIL ')+msg)
@@ -25,11 +25,13 @@ try:
                 viol.setdefault(v['id'],[]).append(f"{theme} {w} /{path} x{len(v['nodes'])}: {v['nodes'][0]['html'][:90]} | {v['nodes'][0].get('failureSummary','')[:160]}")
             ov=pg.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')
             if ov>0: fails.append(f'horizontal overflow {ov}px on /{path} at {w}')
+            bad=pg.evaluate("[...document.querySelectorAll('p.lead')].filter(e=>getComputedStyle(e).display!=='block').length")
+            if bad: fails.append(f'lead paragraph is not a plain block on /{path} at {w}')
         if errs: fails.append(f'console errors {theme} {w}: {errs[:3]}')
         ctx.close()
     print('axe runs',total,'violation types',len(viol))
     for k,v in viol.items(): print('  ',k,len(v)); [print('     ',x) for x in v[:3]]
-    ok(not viol,'axe: no WCAG A/AA or best-practice violations on 13 pages x 2 themes x 2 sizes')
+    ok(not viol,'axe: no WCAG A/AA or best-practice violations on 15 pages x 2 themes x 2 sizes')
 
     # 2. journey A: recruiter on a phone
     ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,color_scheme='light'); pg=ctx.new_page()
@@ -43,7 +45,7 @@ try:
     pg.locator('.tabbar a',has_text='Internship').tap(); pg.wait_for_url('**/internship/'); pg.locator('a.card').first.tap(); pg.wait_for_url('**/internship/what-a-camera-sees/')
     n=0
     while pg.locator('.pager a.next .label').inner_text().lower().startswith('next note'): pg.locator('.pager a.next').tap(); pg.wait_for_load_state('networkidle'); n+=1
-    ok(n==3,'phone: Next note walks through all four notes'); pg.locator('.pager a.next').tap(); pg.wait_for_url('**/work/'); ok(True,'phone: after the last note, Next leads to All work')
+    ok(n==5,'phone: Next note walks through all six notes'); pg.locator('.pager a.next').tap(); pg.wait_for_url('**/work/'); ok(True,'phone: after the last note, Next leads to All work')
     pg.locator('.tabbar a',has_text='About').tap(); pg.wait_for_url('**/#about'); ok(pg.locator('#about-h').is_visible(),'phone: About tab opens the About section of the home page')
     ok(pg.locator('a[download]').count()==0,'phone: no file download links on the home page')
     ctx.close()

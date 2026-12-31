@@ -39,7 +39,7 @@
   <article class="prose">
     <header class="page-head" style="padding-top:clamp(8px,2vw,24px)">
       <ol class="crumbs"><li><a href="../../">Home</a></li><li><a href="../../internship/">Internship</a></li><li aria-current="page">Note 02</li></ol>
-      <ul class="chips"><li class="chip">Note 02 of 04</li><li class="chip">rPPG</li></ul>
+      <ul class="chips"><li class="chip">Note 02 of 06</li><li class="chip">rPPG</li></ul>
       <h1 style="font-size:clamp(2rem,4.6vw,3.2rem)">Aligning video and pulse by timestamp, not by index</h1>
       <p class="lead">The camera and the contact sensor run on two clocks. This note explains how the pulse signal is put onto the frame times, and what happens if it is not.</p>
     </header>
@@ -47,7 +47,7 @@
 ppg_on_frames = np.interp(frame_times, sensor_times, ppg)</code></pre><p>This needs the real time of each frame, which is stored in the video file. A frame rate printed on the box is not enough, because consumer cameras do not hold their rate exactly.</p><h2 id="take">What I take from this</h2><aside class="callout glass"><p class="label acc">In short</p><ul><li>A shifted label raises no error. Training still runs, and the model just learns less.</li><li>So alignment needs its own test. Plot the label on top of a simple colour trace from the same clip, and look at the peaks.</li><li>Timestamps cost one extra read of the video file. They remove a whole class of silent errors.</li></ul></aside><h2 id="sources">Sources</h2><ul><li>Meziati Sabour, Benezeth, De Oliveira, Chappé and Yang (2021). UBFC-Phys: a multimodal database for psychophysiological studies of social stress. <em>IEEE Transactions on Affective Computing</em>.</li><li>Liu, Narayanswamy, Paruchuri, Zhang, Tang, Zhang, Sengupta, Patel, Wang and McDuff (2023). rPPG-Toolbox: deep remote PPG toolbox. <em>NeurIPS Datasets and Benchmarks</em>.</li></ul>
     <nav class="pager" aria-label="More notes">
       <a class="glass" data-actor="point" data-actor-from="right" data-actor-face="left" data-actor-stage="self" href="../../internship/what-a-camera-sees/"><span class="label">← Previous note</span><span class="t">What a camera can see of a heartbeat</span></a>
-      <a class="glass next" data-actor="point" data-actor-from="left" data-actor-at="right" data-actor-stage="self" href="../../internship/frame-rate-and-hrv/"><span class="label">Next note →</span><span class="t">Why 30 frames per second limits heart-rate variability</span></a>
+      <a class="glass next" data-actor="point" data-actor-from="left" data-actor-at="right" data-actor-stage="self" href="../../internship/reading-a-spectrogram/"><span class="label">Next note →</span><span class="t">How to read a pulse spectrogram</span></a>
     </nav>
   </article>
   <aside class="aside"><nav class="toc glass" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#clocks">Two clocks</a></li><li><a href="#shortcut">The shortcut: match by index</a></li><li><a href="#simulation">A simulation</a></li><li><a href="#fix">The fix: match by time</a></li><li><a href="#take">What I take from this</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside>

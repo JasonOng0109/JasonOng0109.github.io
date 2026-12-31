@@ -1,0 +1,87 @@
+{
+ "spec|4": {
+  "resolution_bpm": 15.0,
+  "columns": 291,
+  "mae_all": 3.704522390463917,
+  "mae_steady": 1.025039764221557,
+  "mae_rise": 0.9692945075757579
+ },
+ "move|4": {
+  "columns": 18,
+  "off_by_10": 17,
+  "share_off_by_10": 0.9444444444444444,
+  "median_ridge": 51.416015625,
+  "grid_bpm": 0.439453125
+ },
+ "spec|10": {
+  "resolution_bpm": 6.0,
+  "columns": 111,
+  "mae_all": 3.1002780123873874,
+  "mae_steady": 0.2515625,
+  "mae_rise": 0.3836805555555556
+ },
+ "move|10": {
+  "columns": 8,
+  "off_by_10": 7,
+  "share_off_by_10": 0.875,
+  "median_ridge": 51.416015625,
+  "grid_bpm": 0.439453125
+ },
+ "spec|30": {
+  "resolution_bpm": 2.0,
+  "columns": 31,
+  "mae_all": 1.9862021169354838,
+  "mae_steady": 0.17262620192307693,
+  "mae_rise": 1.39453125
+ },
+ "move|30": {
+  "columns": 2,
+  "off_by_10": 1,
+  "share_off_by_10": 0.5,
+  "median_ridge": 74.0478515625,
+  "grid_bpm": 0.439453125
+ },
+ "overlap|0.5": 23,
+ "overlap|0.9": 111,
+ "hrv|exact": {
+  "hr_err_bpm": 0.019342038754302848,
+  "rmssd": 34.65842544270953,
+  "sdnn": 24.583699314192803,
+  "rmssd_p90": 39.53108967854686,
+  "share_wrong_beats": 0.0,
+  "share_over_200": 0.0
+ },
+ "hrv|jitter15": {
+  "hr_err_bpm": 0.02543636421700768,
+  "rmssd": 50.22945783586867,
+  "sdnn": 32.541353810963166,
+  "rmssd_p90": 57.955482879860504,
+  "share_wrong_beats": 0.0,
+  "share_over_200": 0.0
+ },
+ "hrv|one_missed": {
+  "hr_err_bpm": 1.015295088808955,
+  "rmssd": 152.3542186689004,
+  "sdnn": 107.02406151213691,
+  "rmssd_p90": 161.00965819307683,
+  "share_wrong_beats": 1.0,
+  "share_over_200": 0.0
+ },
+ "hrv|noisy": {
+  "hr_err_bpm": 1.0541942290317792,
+  "rmssd": 231.24782869068758,
+  "sdnn": 173.57352380247357,
+  "rmssd_p90": 327.1608831242794,
+  "share_wrong_beats": 0.9795,
+  "share_over_200": 0.6575
+ },
+ "one_missed_arith": 150.9649355469868,
+ "short": {
+  "rmssd_full": 28.52729584164294,
+  "sdnn_full": 40.67289669979331,
+  "rmssd_ratio_30": 0.9952284647591204,
+  "sdnn_ratio_30": 0.7788618234632247,
+  "rmssd_ratio_60": 0.9991516698017165,
+  "sdnn_ratio_60": 0.900316628752265
+ }
+}

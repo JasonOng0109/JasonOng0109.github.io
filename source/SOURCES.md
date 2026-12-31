@@ -18,6 +18,10 @@ Checked on 30 Dec 2026. "Facts file" is my own list of checked facts for this si
 | Chest X-rays | +0.17 from 0.51 | Facts file |
 | Internship | Sole developer, Jan to Jun 2026, three public datasets, over 2 TB | Facts file; CV |
 | Notes | All plotted values | `sims.py` (synthetic). Dataset sizes: the three dataset papers cited in the note |
+| Notes | Spectrogram note and heart-rate variability note: every plotted and quoted simulation value | `sims_notes.py` (synthetic), which writes `data/notes_sims.json` and the spectrogram figure |
+| Notes | Normal RMSSD: mean 42 ms, 19 to 75 ms, 15 studies | Nunan and others 2010, as tabled in Shaffer and Ginsberg 2017 |
+| Notes | RMSSD above 200 ms next to a good heart rate; weak spots in low light, movement and darker skin tones | My own account of my internship results. No figure, data or code from the internship is shown |
+| Home | Logos of schools, employer and tools | Files I downloaded; `logos_prep.py` only crops, flattens and scales them |
 
 ## Changed from the CV on purpose
 

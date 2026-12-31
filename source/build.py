@@ -10,7 +10,7 @@ from pathlib import Path
 from jinja2 import Environment, BaseLoader
 from site_config import SITE
 from content_projects import PROJECTS, MORE
-from content_articles import ARTICLES
+from content_articles import ARTICLES, FEATURED
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "out"
@@ -153,7 +153,7 @@ HOME = """
       <div class="rhead">{{ logos.nus }}<div><p class="label">Jan 2025 to present</p><h3>Teaching Assistant in AI</h3><p class="org">National University of Singapore</p></div></div>
       <ul class="courses" aria-label="Courses"><li><b>IT1244</b><span>undergraduate</span></li><li><b>MSI5001</b><span>Master's</span></li></ul>
       <p>I teach the basics of machine learning and deep learning to over 150 undergraduates, and I advise 30 capstone teams on their data pipelines and models. I also gave a code demo on model deployment and versioning with MLflow to 100 Master's students.</p>
-      <p class="honour"><i class="pxi" data-i="star" aria-hidden="true"></i>Honour List of Student Tutors 2025/26</p>
+      <p class="honour">Honour List of Student Tutors 2025/26</p>
       <span class="board-jason pj" aria-hidden="true"><i class="px flip" data-a="point"></i></span>
     </article>
     <section class="chat glass reveal" aria-labelledby="chat-h">
@@ -170,7 +170,7 @@ HOME = """
 
 <section class="section" aria-labelledby="lead-h">
   <div class="section-head"><div><h2 id="lead-h">Leadership</h2></div></div>
-  <div class="lead album" id="workshops">
+  <div class="leadership album" id="workshops">
     <article class="lead-card glass reveal role"><div class="rhead">{{ logos.sds }}<div><p class="label">Aug 2026 to present</p><h3>Workshop Director</h3><p class="org">NUS Statistics and Data Science Society</p></div></div>
       <p>I lead a team of 12, where we deliver workshops on interesting topics such as machine learning, computer vision, retrieval-augmented generation (RAG), explainable AI and multi-agent systems, for an expected total of 400 students this year.</p>
       <p>In 2025/26, as Workshop Executive, I taught deep learning, cloud computing, recommender systems and Direct Preference Optimisation to over 200 students.</p></article>
@@ -185,9 +185,11 @@ HOME = """
 
 <section class="section" aria-labelledby="skills-h">
   <div class="section-head"><div><h2 id="skills-h">Skills</h2></div></div>
-  <div class="glass pad reveal"><dl style="margin:0;display:grid;gap:18px">
-  {% for k, vs in skills %}<div class="skillrow"><dt class="sub" style="font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:10px"><i class="pxi sm" data-i="{{ skill_icons[k] }}" aria-hidden="true"></i>{{ k }}</dt><dd style="margin:0"><ul class="chips">{% for v in vs %}{{ v }}{% endfor %}</ul></dd></div>{% endfor %}
-  </dl></div>
+  <ul class="stack-wall reveal" aria-label="Languages, libraries and tools I work with">{% for name, src, w, h in stack %}<li data-n="{{ name }}"><img src="{{ src }}" alt="{{ name }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async"></li>{% endfor %}</ul>
+  <div class="grid cols2 skill-notes">
+    <div class="glass pad reveal"><h3><i class="pxi sm" data-i="agent" aria-hidden="true"></i>LLMs and agents</h3><ul class="chips">{% for v in llm %}<li class="chip">{{ v }}</li>{% endfor %}</ul></div>
+    <div class="glass pad reveal"><h3><i class="pxi sm" data-i="speak" aria-hidden="true"></i>I speak</h3><ul class="chips say-it">{% for own, lang, en, level in speak %}<li class="chip"{% if en %} title="{{ en }}"{% endif %}><span lang="{{ lang }}">{{ own }}</span>{% if en %}<span class="vh"> ({{ en }})</span>{% endif %}{% if level %}<small>{{ level }}</small>{% endif %}</li>{% endfor %}</ul></div>
+  </div>
 </section>
 
 <section class="section" aria-labelledby="work-h">
@@ -249,7 +251,7 @@ WORK = """
 {{ cards }}
 <a class="card glass reveal" href="{{ rel }}internship/" data-kind="internship" data-actor="pulse" data-actor-at="right" data-actor-stage="self">
   <div class="body" style="padding-top:14px"><p class="label">Internship | Danone | Jan to Jun 2026</p><h2>Heart rate from a face video</h2>
-  <p class="cap">A remote photoplethysmography (rPPG) system that I built alone, from data sourcing to a real-time web app. The page has a simulated demo and four notes on the ideas behind it.</p></div>
+  <p class="cap">A remote photoplethysmography (rPPG) system that I built alone, from data sourcing to a real-time web app. The page has a simulated demo and six notes on the ideas behind it.</p></div>
   <p class="limit"><span>The work belongs to Danone, so the page shows public ideas only.</span><span class="go">Open {{ arr }}</span></p>
 </a>
 {% for m in more %}<a class="card glass reveal half" href="{{ m.url }}" rel="noopener" data-kind="other {{ m.kind }}" data-actor="type" data-actor-at="right" data-actor-stage="self">
@@ -405,11 +407,13 @@ NOTFOUND = """
 <div class="actions"><a class="btn primary" href="/">Home</a><a class="btn" href="/work/">All projects</a><a class="btn" href="/internship/">Internship</a><a class="btn" href="/#about">About</a></div></section></div>
 """
 
-SKILLS = [("Programming", ["Python", "SQL", "R", "Java", "C", "JavaScript", "MATLAB"]),
-          ("Machine learning", ["PyTorch", "TensorFlow/Keras", "LightGBM", "OpenCV", "MLflow", "Optuna", "NLTK"]),
-          ("LLMs and agents", ["LLM APIs", "LLM evaluation", "MCP", "Claude Code", "Agentic workflow design"]),
-          ("Data and deployment", ["Databricks", "Hadoop", "Spark", "Docker", "Git", "Linux"]),
-          ("Languages", ["English", "Chinese", "Malay", "Cantonese", "Hokkien", "Japanese (elementary)"])]
+# Every entry in STACK has a logo file that Jason supplied (static/img/logos/skills). Skills without a logo are text.
+STACK = [("Python", "python"), ("SQL (PostgreSQL)", "postgresql"), ("R", "r"), ("Java", "java"), ("PyTorch", "pytorch"), ("TensorFlow", "tensorflow"), ("Keras", "keras"),
+         ("LightGBM", "lightgbm"), ("OpenCV", "opencv"), ("MLflow", "mlflow"), ("Optuna", "optuna"), ("NLTK", "nltk"), ("Databricks", "databricks"), ("Apache Spark", "spark"),
+         ("Hadoop", "hadoop"), ("Docker", "docker"), ("Git", "git"), ("GitHub", "github"), ("Linux", "linux"), ("Claude Code", "claude"), ("Codex", "codex")]
+LLM_SKILLS = ["LLM APIs", "LLM evaluation", "MCP", "Agentic workflow design"]
+SPEAK = [("English", "en", None, None), ("中文", "zh-Hans", "Chinese", None), ("Bahasa Melayu", "ms", "Malay", None), ("广东话", "zh-Hans", "Cantonese", None),
+         ("福建话", "zh-Hans", "Hokkien", None), ("にほんご", "ja", "Japanese", "elementary")]   # each language in its own writing
 
 env = Environment(loader=BaseLoader(), autoescape=False)
 
@@ -419,20 +423,31 @@ ACTORS = {"fraud-detection": "search", "llm-repeated-evidence": "think", "weed-c
           "breast-cancer-progression": "read", "chest-xray-attribution": "search"}   # what pixel Jason does on each card
 
 
+def image_size(path):
+    if path.suffix == ".svg":
+        import re
+        w, h = re.search(r'viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"', path.read_text()).groups()
+        return round(float(w)), round(float(h))
+    from PIL import Image
+    return Image.open(path).size
+
+
 def logo(key, name, short):
-    """Logo image if a file is in static/img/logos, else a plain text tile. The files come from Jason, not from me."""
-    for ext in ("svg", "png", "webp"):
-        if (ROOT / "static" / "img" / "logos" / f"{key}.{ext}").exists():
-            return f'<img class="logo" src="img/logos/{key}.{ext}" alt="{name} logo" width="56" height="56" loading="lazy">'
+    """Logo on a white tile if a file is in static/img/logos, else a plain text tile. The files come from Jason, not from me."""
+    for ext in ("svg", "webp", "png"):
+        f = ROOT / "static" / "img" / "logos" / f"{key}.{ext}"
+        if f.exists():
+            w, h = image_size(f)
+            return f'<span class="logo"><img src="img/logos/{key}.{ext}" alt="{name} logo" width="{w}" height="{h}" loading="lazy"></span>'
     return f'<span class="logo mono" role="img" aria-label="{name}">{short}</span>'
 
 
-def skill_chip(name):
-    slug = "".join(c for c in name.lower() if c.isalnum())
-    for ext in ("svg", "png", "webp"):
-        if (ROOT / "static" / "img" / "logos" / "skills" / f"{slug}.{ext}").exists():
-            return f'<li class="chip logo-chip"><img src="img/logos/skills/{slug}.{ext}" alt="" width="22" height="22" loading="lazy">{name}</li>'
-    return f'<li class="chip">{name}</li>'
+def stack():
+    out = []
+    for name, key in STACK:
+        f = next(ROOT / "static" / "img" / "logos" / "skills" / f"{key}.{ext}" for ext in ("svg", "webp", "png") if (ROOT / "static" / "img" / "logos" / "skills" / f"{key}.{ext}").exists())
+        out.append((name, f"img/logos/skills/{f.name}", *image_size(f)))
+    return out
 
 
 S = "Student, "
@@ -450,7 +465,6 @@ CHAT = [   # my questions; every answer is word for word from the "strengths" an
         (S + "IT1244, 2025/26", "He came to the tutorials well prepared and really cared about solving our doubts."),
         (S + "MSI5001, 2025/26", "Patience to explain the technical details about AI algorithm")]),
 ]
-SKILL_ICONS = {"Programming": "code", "Machine learning": "model", "LLMs and agents": "agent", "Data and deployment": "data", "Languages": "speak"}
 ALBUM_CAP = ["Lots of students attended our Machine Learning workshop >ᴗ<", "Me happily helping an attendee to debug his code ٩(^ᗜ^ )و ´-",
              "One of the favourite workshops I hosted - the Computer Vision workshop!", "Room's filled with people interested in RAG ( ˶ˆᗜˆ˵ )",
              "It's me presenting on Direct Preference Optimisation (˶˃ ∇ ˂˶)", "With fellow executives who presented on Deep Learning workshops",
@@ -519,8 +533,8 @@ def main():
     cards = "".join(R(CARD, "", p=p, big=(i == 0), h="h3") for i, p in enumerate(PROJECTS))
     paths.append(page("", HOME_TITLE,
                       "Portfolio of Ong Jia Xi (Jason), final-year Data Science and Analytics student at NUS: five projects, an rPPG internship, and what each one can and cannot claim.",
-                      "home", HOME, portrait=R(PORTRAIT, "", loading='fetchpriority="high"'), cards=cards, articles=ARTICLES, roles=ROLES,
-                      headline=headline(HEADLINE), chat=CHAT, skill_icons=SKILL_ICONS, album=album(), skills=[(k, [skill_chip(v) for v in vs]) for k, vs in SKILLS],
+                      "home", HOME, portrait=R(PORTRAIT, "", loading='fetchpriority="high"'), cards=cards, articles=[a for s in FEATURED for a in ARTICLES if a["slug"] == s], roles=ROLES,
+                      headline=headline(HEADLINE), chat=CHAT, album=album(), stack=stack(), llm=LLM_SKILLS, speak=SPEAK,
                       logos=dict(nus=logo("nus", "National University of Singapore", "NUS"), hkust=logo("hkust-gz", "HKUST (Guangzhou)", "HKUST (GZ)"),
                                  danone=logo("danone", "Danone", "Danone"), sds=logo("nus-sds", "NUS Statistics and Data Science Society", "SDS")),
                       og_title=f"{SITE['short']} | Data science and machine learning portfolio"))
@@ -535,11 +549,11 @@ def main():
                           p=p, body=body, toc=toc_of(body), prev=PROJECTS[i - 1], next=PROJECTS[(i + 1) % len(PROJECTS)]))
 
     paths.append(page("internship/", f"Heart rate from a face video | {SITE['short']}",
-                      "Jason Ong's internship at Danone: a remote photoplethysmography (rPPG) system built alone, with a simulated demo and four notes on the ideas behind it.",
+                      "Jason Ong's internship at Danone: a remote photoplethysmography (rPPG) system built alone, with a simulated demo and six notes on the ideas behind it.",
                       "internship", INTERN, rel="../", demo=True, articles=ARTICLES))
     for i, a in enumerate(ARTICLES):
         paths.append(page(f"internship/{a['slug']}/", f"{a['title']} | {SITE['short']}", a["summary"], "internship", ARTICLE, rel="../../", progress=True,
-                          a=a, body=a["body"], toc=toc_of(a["body"]), n=i + 1, count=len(ARTICLES),
+                          a=a, body=env.from_string(a["body"]).render(rel="../../"), toc=toc_of(a["body"]), n=i + 1, count=len(ARTICLES),
                           prev=ARTICLES[i - 1] if i else None, next=ARTICLES[i + 1] if i + 1 < len(ARTICLES) else None))
 
     (OUT / "about").mkdir(exist_ok=True)   # the About page is now a section of the home page; the old address forwards there
