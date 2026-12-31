@@ -125,6 +125,27 @@
   "size": 40,
   "use": "looks over the top edge of a card when there is little room"
  },
+ "grad": {
+  "frames": 1,
+  "fps": 1,
+  "seconds": 1.0,
+  "size": 40,
+  "use": "still: grades and degree"
+ },
+ "medal": {
+  "frames": 1,
+  "fps": 1,
+  "seconds": 1.0,
+  "size": 40,
+  "use": "still: awards and honours"
+ },
+ "teach": {
+  "frames": 1,
+  "fps": 1,
+  "seconds": 1.0,
+  "size": 40,
+  "use": "still: teaching"
+ },
  "hang-shades": {
   "frames": 8,
   "fps": 8,

@@ -395,6 +395,35 @@ def peek():
     return [jason(hang=True, lh=(11, 21), rh=(27, 21), eyes=e) for e in eyes]
 
 
+CAP = ["......DD......", "....DDDDDD....", "DDDDDDDDDDDDDD", "..DDDDDDDDDD.."]
+BOARD = ["NNNNNNNNN", "NXXXXXXXN", "NXTTXXXXN", "NXXXTTXXN", "NXTTTXXXN", "NXXXXXXXN", "NNNNNNNNN"]
+
+
+def grad():
+    """Still pose: graduation cap and a rolled certificate."""
+    f = jason(eyes="happy", mouth="open", rh=(26, 26), props=[(CAP, 13, 12), (["XXXXXX", "XRXXXX"], 25, 23)])
+    f.rect(26, 15, 1, 5, "Y"); f.rect(25, 19, 3, 2, "Y")
+    return [f]
+
+
+def medal():
+    """Still pose: a medal on a ribbon, thumb up."""
+    f = jason(eyes="happy", mouth="smile", rh=(27, 24))
+    f.rect(27, 22, 1, 2, "S")
+    for q in ((17, 27), (18, 28), (22, 27), (21, 28)):
+        f.put(q[0], q[1], "R")
+    f.rect(19, 29, 2, 1, "R"); f.rect(18, 30, 4, 3, "Y"); f.rect(19, 31, 2, 1, "W")
+    return [f]
+
+
+def teach():
+    """Still pose, facing front: a book in one hand, a pointer with a star in the other."""
+    f = jason(eyes="happy", mouth="open", lh=(17, 30), rh=(27, 21), props=[(["TTTTT", "TXXXT", "TTTTT"], 14, 29)])
+    f.rect(28, 17, 1, 4, "N")
+    f.spark([(28, 14), (27, 15), (28, 15), (29, 15), (28, 16)], "Y")
+    return [f]
+
+
 ACTIONS = {  # name: (frames, frames per second, where it is used)
     "idle": (idle, 6, "standing still"), "run": (run, 12, "travel to a button; flip it to run left"),
     "search": (search, 7, "See my work"), "jump": (jump, 10, "downloads"), "wave": (wave, 8, "hello"),
@@ -404,6 +433,7 @@ ACTIONS = {  # name: (frames, frames per second, where it is used)
     "pulse": (pulse, 8, "heart-rate work"), "card": (card, 6, "LinkedIn and contact"), "coffee": (coffee, 5, "about me"),
     "hang": (hang, 6, "hangs under the navigation bar"),
     "peek": (peek, 5, "looks over the top edge of a card when there is little room"),
+    "grad": (grad, 1, "still: grades and degree"), "medal": (medal, 1, "still: awards and honours"), "teach": (teach, 1, "still: teaching"),
     "hang-shades": (lambda: shades(True), 8, "navigation bar, light mode"),
     "hang-sleep": (lambda: sleep(True), 4, "navigation bar, dark mode"),
 }
@@ -414,6 +444,12 @@ ICONS = {   # small still icons, 16 x 16
                ".....YY.....", ".....YY.....", "...YYYYYY...", "..NNNNNNNN.."],
     "medal": ["TT........TT", ".TT......TT.", "..TT....TT..", "...TTTTTT...", "...YYYYYY...", "..YYYYYYYY..", "..YYYWWYYY..",
               "..YYYWWYYY..", "..YYYYYYYY..", "...YYYYYY..."],
+    "code": ["GGGGGGGGGGGG", "GDDDDDDDDDDG", "GDtDDDDDDDDG", "GDDtDDDDDDDG", "GDtDDttttDDG", "GDDDDDDDDDDG", "GDDDDDDDDDDG", "GGGGGGGGGGGG"],
+    "model": ["TT........TT", "TT........TT", "..g......g..", "...g....g...", "....gTTg....", ".....TT.....", "....gTTg....", "...g....g...",
+              "..g......g..", "TT........TT", "TT........TT"],
+    "agent": [".VVVVVVVVVV.", "VVVVVVVVVVVV", "VVWVVWVVWVVV", "VVVVVVVVVVVV", ".VVVVVVVVVV.", "...VVV......", "..VV........"],
+    "data": ["..TTTTTTTT..", ".TttttttttT.", ".TTTTTTTTTT.", ".TTTTTTTTTT.", ".TttttttttT.", ".TTTTTTTTTT.", ".TTTTTTTTTT.", ".TttttttttT.", "..TTTTTTTT.."],
+    "speak": ["OOOOOOOO....", "OWWOOWWO....", "OOOOOOOO....", "OOOOOOOOYYYY", "..OO..YYYYYY", "......YWWWWY", "......YYYYYY", ".......YY..."],
     "star": [".....YY.....", ".....YY.....", "....YWYY....", "YYYYYWYYYYYY", ".YYYYYYYYYY.", "..YYYYYYYY..", "..YYYYYYYY..",
              ".YYYY..YYYY.", ".YY......YY."],
 }

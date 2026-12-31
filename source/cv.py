@@ -1,4 +1,4 @@
-"""Builds the public one-page CV: static/files/Ong-Jia-Xi-CV.pdf   (python3 cv.py)
+"""Builds the public one-page CV: private/Ong-Jia-Xi-CV.pdf   (python3 cv.py)
 
 Source: the "Task 2: post-review" tab of the Google Doc "Ong Jia Xi CV - AY26/27", with three changes for the public web:
   1. no phone number;  2. the workshop line says what is delivered and what is planned;  3. the internship bullet with internal results is left out.
@@ -63,6 +63,6 @@ ul{{margin:1pt 0 0;padding-left:13pt}} li{{margin:0 0 .6pt}}
 <li>{B("Languages:")} English, Chinese, Malay, Cantonese, Hokkien (fluent); Japanese (elementary)</li></ul>
 </body></html>"""
 tmp = Path("/tmp/cv.html"); tmp.write_text(html, encoding="utf-8")
-out = Path(__file__).parent / "static/files/Ong-Jia-Xi-CV.pdf"; out.parent.mkdir(parents=True, exist_ok=True)
+out = Path(__file__).parent / "private/Ong-Jia-Xi-CV.pdf"; out.parent.mkdir(parents=True, exist_ok=True)
 subprocess.run(["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={out}", str(tmp)], check=True, capture_output=True)
 print("wrote", out, out.stat().st_size, "bytes")

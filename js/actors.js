@@ -174,6 +174,83 @@
     autos.forEach(function (el) { io.observe(el); });
   }
 
+  // Achievement boxes: the still Jason in a box cheers while the pointer or the keyboard focus is on that box.
+  document.querySelectorAll('.win').forEach(function (w) {
+    var spr = w.querySelector('.px');
+    if (!spr) return;
+    var still = spr.dataset.a;
+    function on() { spr.dataset.a = 'cheer'; }
+    function off() { spr.dataset.a = still; }
+    w.addEventListener('mouseenter', on); w.addEventListener('mouseleave', off);
+    w.addEventListener('focus', on); w.addEventListener('blur', off);
+  });
+
+  // Ask my students: a question button plays its answers one by one, like a chat.
+  document.querySelectorAll('.chat').forEach(function (chat) {
+    var log = chat.querySelector('.chat-log'), turns = [].slice.call(log.querySelectorAll('.turn')), asks = [].slice.call(chat.querySelectorAll('.ask'));
+    if (!turns.length) return;
+    if (reduce || !('IntersectionObserver' in window)) {   // everything stays on the page; a button only scrolls to its answers
+      asks.forEach(function (b) { b.addEventListener('click', function () { log.scrollTop = turns[+b.dataset.ask].offsetTop - log.offsetTop - 8; }); });
+      return;
+    }
+    var dots = document.createElement('p'), busy = false;
+    dots.className = 'typing';
+    dots.setAttribute('aria-hidden', 'true');
+    dots.innerHTML = '<i></i><i></i><i></i>';
+    chat.classList.add('live');
+    function play(k) {
+      if (busy) return;
+      busy = true;
+      var turn = turns[k], msgs = [].slice.call(turn.querySelectorAll('.msg')), i = 1;
+      msgs.forEach(function (m) { m.classList.remove('shown'); });
+      log.appendChild(turn);            // the newest question goes to the bottom
+      log.appendChild(dots);
+      turn.classList.add('shown');
+      asks[k].classList.add('used');
+      msgs[0].classList.add('shown');
+      (function step() {
+        if (i >= msgs.length) { chat.classList.remove('busy'); busy = false; return; }
+        chat.classList.add('busy');
+        log.scrollTop = log.scrollHeight;
+        setTimeout(function () {
+          chat.classList.remove('busy');
+          msgs[i].classList.add('shown');
+          i += 1;
+          log.scrollTop = log.scrollHeight;
+          setTimeout(step, 1000);
+        }, 850);
+      })();
+    }
+    asks.forEach(function (b) { b.addEventListener('click', function () { play(+b.dataset.ask); }); });
+    var seen = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { seen.disconnect(); play(0); } }, { threshold: 0.35 });
+    seen.observe(chat);
+  });
+
+  // Photo album: arrows and small pictures move the stage; pixel Jason says the caption.
+  document.querySelectorAll('.album').forEach(function (al) {
+    var track = al.querySelector('.album-track'), cap = al.querySelector('.album-cap'), n = track.children.length;
+    var thumbs = [].slice.call(al.querySelectorAll('[data-shot]'));
+    function at() { return Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / track.clientWidth))); }
+    function go(k) { track.scrollTo({ left: ((k + n) % n) * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); }
+    function label() {
+      var k = at();
+      cap.textContent = track.children[k].dataset.caption || 'Photo ' + (k + 1) + ' of ' + n;
+      thumbs.forEach(function (b, i) { if (i === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    }
+    al.querySelectorAll('[data-album]').forEach(function (b) { b.addEventListener('click', function () { go(at() + +b.dataset.album); }); });
+    thumbs.forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.shot); }); });
+    var t;
+    track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(label, 80); }, { passive: true });
+  });
+
+  // The short version: a button opens the summary pane; a click outside it closes it.
+  document.querySelectorAll('[data-open-dialog]').forEach(function (b) {
+    var d = document.querySelector('dialog[data-dialog="' + b.dataset.openDialog + '"]');
+    if (!d || !d.showModal) return;
+    b.addEventListener('click', function () { hide(); d.showModal(); });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+  });
+
   // The tab icon winks now and then. When the visitor switches to another tab, the title says so.
   var ico = document.querySelector('link[rel="icon"][sizes="32x32"]');
   if (ico && !reduce) {

@@ -55,6 +55,15 @@
 .px[data-a="peek"]{background-image:url(peek.png);animation:px-peek 1.6s steps(8) infinite}
 :root[data-theme="dark"] .px[data-a="peek"]{background-image:url(peek-dark.png)}
 @keyframes px-peek{to{background-position-x:calc(-320px*var(--s))}}
+.px[data-a="grad"]{background-image:url(grad.png);animation:px-grad 1s steps(1) infinite}
+:root[data-theme="dark"] .px[data-a="grad"]{background-image:url(grad-dark.png)}
+@keyframes px-grad{to{background-position-x:calc(-40px*var(--s))}}
+.px[data-a="medal"]{background-image:url(medal.png);animation:px-medal 1s steps(1) infinite}
+:root[data-theme="dark"] .px[data-a="medal"]{background-image:url(medal-dark.png)}
+@keyframes px-medal{to{background-position-x:calc(-40px*var(--s))}}
+.px[data-a="teach"]{background-image:url(teach.png);animation:px-teach 1s steps(1) infinite}
+:root[data-theme="dark"] .px[data-a="teach"]{background-image:url(teach-dark.png)}
+@keyframes px-teach{to{background-position-x:calc(-40px*var(--s))}}
 .px[data-a="hang-shades"]{background-image:url(hang-shades.png);animation:px-hang-shades 1s steps(8) infinite}
 :root[data-theme="dark"] .px[data-a="hang-shades"]{background-image:url(hang-shades-dark.png)}
 @keyframes px-hang-shades{to{background-position-x:calc(-320px*var(--s))}}
@@ -66,6 +75,16 @@
 :root[data-theme="dark"] .pxi[data-i="trophy"]{background-image:url(icon-trophy-dark.png)}
 .pxi[data-i="medal"]{background-image:url(icon-medal.png)}
 :root[data-theme="dark"] .pxi[data-i="medal"]{background-image:url(icon-medal-dark.png)}
+.pxi[data-i="code"]{background-image:url(icon-code.png)}
+:root[data-theme="dark"] .pxi[data-i="code"]{background-image:url(icon-code-dark.png)}
+.pxi[data-i="model"]{background-image:url(icon-model.png)}
+:root[data-theme="dark"] .pxi[data-i="model"]{background-image:url(icon-model-dark.png)}
+.pxi[data-i="agent"]{background-image:url(icon-agent.png)}
+:root[data-theme="dark"] .pxi[data-i="agent"]{background-image:url(icon-agent-dark.png)}
+.pxi[data-i="data"]{background-image:url(icon-data.png)}
+:root[data-theme="dark"] .pxi[data-i="data"]{background-image:url(icon-data-dark.png)}
+.pxi[data-i="speak"]{background-image:url(icon-speak.png)}
+:root[data-theme="dark"] .pxi[data-i="speak"]{background-image:url(icon-speak-dark.png)}
 .pxi[data-i="star"]{background-image:url(icon-star.png)}
 :root[data-theme="dark"] .pxi[data-i="star"]{background-image:url(icon-star-dark.png)}
 @media (prefers-reduced-motion:reduce){.px{animation:none!important}}

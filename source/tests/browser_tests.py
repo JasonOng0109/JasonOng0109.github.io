@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 PORT=8766; BASE=f'http://localhost:{PORT}/'
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--directory',str(__import__('pathlib').Path(__file__).resolve().parents[1]/'out')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
 AXE=open(__import__('pathlib').Path(__file__).parent/'node_modules/axe-core/axe.min.js').read()
-PAGES=['','about/','work/','work/fraud-detection/','work/llm-repeated-evidence/','work/weed-classification/','work/breast-cancer-progression/','work/chest-xray-attribution/','internship/','internship/what-a-camera-sees/','internship/timestamps-not-index/','internship/frame-rate-and-hrv/','internship/pooling-datasets/']
+PAGES=['','work/','work/fraud-detection/','work/llm-repeated-evidence/','work/weed-classification/','work/breast-cancer-progression/','work/chest-xray-attribution/','internship/','internship/what-a-camera-sees/','internship/timestamps-not-index/','internship/frame-rate-and-hrv/','internship/pooling-datasets/']
 fails=[]
 def ok(cond,msg):
     print(('PASS ' if cond else 'FAIL ')+msg)
@@ -44,14 +44,14 @@ try:
     n=0
     while pg.locator('.pager a.next .label').inner_text().lower().startswith('next note'): pg.locator('.pager a.next').tap(); pg.wait_for_load_state('networkidle'); n+=1
     ok(n==3,'phone: Next note walks through all four notes'); pg.locator('.pager a.next').tap(); pg.wait_for_url('**/work/'); ok(True,'phone: after the last note, Next leads to All work')
-    pg.locator('.tabbar a',has_text='About').tap(); pg.wait_for_url('**/about/')
-    href=pg.locator('main a[download]').first.get_attribute('href'); r=pg.request.get(BASE+'about/'+href); ok(r.status==200 and r.headers['content-type']=='application/pdf','phone: CV link returns a PDF')
+    pg.locator('.tabbar a',has_text='About').tap(); pg.wait_for_url('**/#about'); ok(pg.locator('#about-h').is_visible(),'phone: About tab opens the About section of the home page')
+    ok(pg.locator('a[download]').count()==0,'phone: no file download links on the home page')
     ctx.close()
 
     # 3. journey B: desktop, keyboard and theme
     ctx=b.new_context(viewport={'width':1440,'height':900},color_scheme='light'); pg=ctx.new_page(); pg.goto(BASE,wait_until='networkidle')
     order=pg.locator('.nav-links a').all_inner_texts(); heads=pg.locator('main section h2').all_inner_texts()
-    ok(order==['About','Projects','Internship'] and heads[:3]==['About me','Featured projects','Internship'],f'desktop: nav order {order} matches section order {heads[:3]}')
+    ok(order==['About','Projects','Internship'] and [h for h in heads if h in ('About me','Featured projects','Internship')]==['About me','Featured projects','Internship'],f'desktop: nav order {order} matches section order {heads[:3]}')
     pg.keyboard.press('Tab'); ok(pg.evaluate("document.activeElement.className")=='skip','keyboard: first Tab lands on Skip to content')
     ok(pg.evaluate("document.documentElement.dataset.theme")=='light','theme: follows system (light)')
     pg.locator('[data-theme-toggle]').click(); ok(pg.evaluate("document.documentElement.dataset.theme")=='dark','theme: toggle switches to dark')
